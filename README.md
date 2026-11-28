@@ -345,7 +345,9 @@ GEOID_BASE_URL=https://data.review.fao.org/geoid
 GEOID_COLLECTION=
 ```
 
-`GEOID_BASE_URL` is the GeoID service root. GeoIDs are resolved with `GET {GEOID_BASE_URL}/{geoid}`. The app loads collections from `GET {GEOID_BASE_URL}/collections`. `GEOID_COLLECTION` is an optional default for the collection picker in the UI.
+`GEOID_BASE_URL` is the GeoID service root. GeoIDs are resolved in batches with `POST {GEOID_BASE_URL}/bulk_resolve`. The app loads collections from `GET {GEOID_BASE_URL}/collections`. `GEOID_COLLECTION` is an optional default for the collection picker in the UI. The GeoID service must support the bulk endpoint; older instances without it return a service-unavailable error. `GEOID_RESOLVE_CONCURRENCY` limits concurrent batch requests. Invalid IDs are checked locally; missing IDs are reported from the bulk response.
+
+Run the GeoID client tests manually from the repository root with `PYTHONPATH=api python -m unittest discover -s api/tests -p "test_geoid_client.py"`. These tests use simulated HTTP responses and are not currently run by CI.
 
 ## API Reference
 

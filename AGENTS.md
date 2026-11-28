@@ -45,9 +45,9 @@ cd app && npm run build        # production build
 npx playwright test            # end-to-end; needs a reachable database
 ```
 
-`api/` has no automated test suite. If you change Python, read the surrounding
-code carefully and say plainly that you could not verify it by running
-anything — do not imply a check you did not perform.
+The GeoID client has manual unit tests in `api/tests/`; see the README for the
+command. They use simulated HTTP responses and are not currently run by CI.
+Report any API behavior that was not validated against a real service.
 
 ## Constraints
 
