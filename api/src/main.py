@@ -61,7 +61,6 @@ def create_app() -> FastAPI:
             {"name": "submit", "description": "Submit geometries for analysis (GeoJSON, WKT, or GeoIDs)"},
             {"name": "status", "description": "Poll or stream job status; cancel running jobs"},
             {"name": "results", "description": "Download completed results as GeoJSON, CSV or an offline HTML risk report"},
-            {"name": "result-fields", "description": "Export result field definitions"},
             {"name": "config", "description": "Public API configuration (limits, versions)"},
             {"name": "stats", "description": "Usage statistics"},
             {"name": "meta", "description": "Health check"},
