@@ -227,7 +227,7 @@ async def submit_geo_ids(
     _check_request_size(request, settings)
 
     raw_options = body.analysisOptions.model_dump(by_alias=True) if body.analysisOptions else {}
-    raw_options.setdefault("externalIdColumn", "geoid")
+    raw_options["externalIdColumn"] = raw_options.get("externalIdColumn") or "geoid"
     opts = AnalysisOptions.parse(raw_options)
 
     resolved = await geoid.resolve_geo_ids(body.geoIds, settings, token=x_geoid_token)
