@@ -342,10 +342,9 @@ DB_USER=
 DB_PASSWORD=
 ALLOWED_ORIGINS=http://localhost:3001
 GEOID_BASE_URL=https://data.review.fao.org/geoid
-GEOID_COLLECTION=
 ```
 
-`GEOID_BASE_URL` is the GeoID service root. GeoIDs are resolved with `GET {GEOID_BASE_URL}/{geoid}`. The app loads collections from `GET {GEOID_BASE_URL}/collections`. `GEOID_COLLECTION` is an optional default for the collection picker in the UI.
+`GEOID_BASE_URL` is the GeoID service root. GeoIDs are resolved in batches with `POST {GEOID_BASE_URL}/bulk_resolve`.
 
 ## API Reference
 

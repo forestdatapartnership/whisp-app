@@ -1,6 +1,5 @@
 import asyncio
 import uuid
-from typing import Any
 
 import httpx
 
@@ -10,20 +9,21 @@ from src.exceptions import AppError
 
 _RETRY_DELAY_S = 0.5
 _MAX_ATTEMPTS = 2
+_BATCH_SIZE = 1000
 
 
 def _is_retryable(status: int) -> bool:
     return status >= 500 or status in (408, 429)
 
 
-def _check_geo_id(geo_id: str) -> None:
+def _check_geo_id(geo_id: str) -> str:
     try:
-        uuid.UUID(geo_id)
+        return str(uuid.UUID(geo_id))
     except ValueError:
         raise AppError(SystemCode.VALIDATION_INVALID_GEO_ID, args=[geo_id])
 
 
-async def _request(client: httpx.AsyncClient, url: str, geo_id: str, token: str | None = None) -> dict[str, Any] | None:
+async def _request(client: httpx.AsyncClient, url: str, geo_ids: list[str], token: str | None = None) -> list[dict]:
     cause: str | None = None
     headers = {"Accept": "application/geo+json, application/json"}
     if token:
@@ -32,16 +32,12 @@ async def _request(client: httpx.AsyncClient, url: str, geo_id: str, token: str 
         if attempt > 0:
             await asyncio.sleep(_RETRY_DELAY_S)
         try:
-            resp = await client.get(url, headers=headers)
+            resp = await client.post(url, json={"geoids": geo_ids}, headers=headers)
         except Exception as e:
             cause = str(e)
             continue
         if resp.status_code == 200:
-            return resp.json()
-        if resp.status_code == 404:
-            return None
-        if 400 <= resp.status_code < 500 and not _is_retryable(resp.status_code):
-            raise AppError(SystemCode.VALIDATION_INVALID_GEO_ID, args=[geo_id])
+            return resp.json()["features"]
         cause = f"{resp.status_code} {resp.text}"
         if not _is_retryable(resp.status_code):
             break
@@ -52,19 +48,20 @@ async def resolve_geo_ids(geo_ids: list[str], settings: Settings, token: str | N
     if not settings.geoid_base_url:
         raise AppError(SystemCode.SERVICE_GEOID_NOT_CONFIGURED)
 
-    base = settings.geoid_base_url.rstrip("/")
-    results: list[dict | None] = [None] * len(geo_ids)
+    url = f"{settings.geoid_base_url.rstrip('/')}/bulk_resolve"
+    ids = [_check_geo_id(geo_id) for geo_id in geo_ids]
+    found: dict[str, dict] = {}
     sem = asyncio.Semaphore(settings.geoid_resolve_concurrency)
 
     async with httpx.AsyncClient(timeout=30) as client:
-        async def _resolve_one(i: int, geo_id: str):
-            _check_geo_id(geo_id)
-            url = f"{base}/{geo_id}"
+        async def _resolve_batch(batch: list[str]):
             async with sem:
-                data = await _request(client, url, geo_id, token)
-            if isinstance(data, dict) and data.get("type") == "Feature" and data.get("geometry"):
-                results[i] = {**data, "properties": {**(data.get("properties") or {}), "geoid": geo_id}}
+                features = await _request(client, url, batch, token)
+            found.update({f["id"]: f for f in features if f.get("geometry")})
 
-        await asyncio.gather(*[_resolve_one(i, gid) for i, gid in enumerate(geo_ids)])
+        await asyncio.gather(*[_resolve_batch(ids[i:i + _BATCH_SIZE]) for i in range(0, len(ids), _BATCH_SIZE)])
 
-    return results
+    return [
+        {**f, "properties": {**(f.get("properties") or {}), "geoid": geo_id}} if (f := found.get(key)) else None
+        for geo_id, key in zip(geo_ids, ids)
+    ]
