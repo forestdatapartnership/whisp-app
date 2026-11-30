@@ -10,6 +10,10 @@ metadata:
     cluster-autoscaler.kubernetes.io/safe-to-evict: "false"
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
+    # kubectl apply would otherwise keep the defaulted rollingUpdate, which Recreate rejects
+    rollingUpdate: null
   selector:
     matchLabels:
       app: redis
@@ -25,7 +29,7 @@ spec:
         - "--save"
         - ""
         - "--appendonly"
-        - "no"
+        - "yes"
         ports:
         - containerPort: 6379
         resources:
@@ -34,6 +38,24 @@ spec:
             memory: 128Mi
           limits:
             memory: 512Mi
+        volumeMounts:
+        - name: data
+          mountPath: /data
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: redis-data
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: redis-data
+  namespace: ${GKE_NAMESPACE}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 10Gi
 ---
 apiVersion: v1
 kind: Service

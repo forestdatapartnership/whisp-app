@@ -1,0 +1,164 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: whisp-nfs
+  namespace: ${GKE_NAMESPACE}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: whisp-nfs-${GKE_NAMESPACE}
+rules:
+- apiGroups: [""]
+  resources: ["persistentvolumes"]
+  verbs: ["get", "list", "watch", "create", "delete"]
+- apiGroups: [""]
+  resources: ["persistentvolumeclaims"]
+  verbs: ["get", "list", "watch", "update"]
+- apiGroups: ["storage.k8s.io"]
+  resources: ["storageclasses"]
+  verbs: ["get", "list", "watch"]
+- apiGroups: [""]
+  resources: ["events"]
+  verbs: ["create", "update", "patch"]
+- apiGroups: [""]
+  resources: ["services", "endpoints"]
+  verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: whisp-nfs-${GKE_NAMESPACE}
+subjects:
+- kind: ServiceAccount
+  name: whisp-nfs
+  namespace: ${GKE_NAMESPACE}
+roleRef:
+  kind: ClusterRole
+  name: whisp-nfs-${GKE_NAMESPACE}
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: whisp-nfs-${GKE_NAMESPACE}
+provisioner: whisp/nfs-${GKE_NAMESPACE}
+mountOptions:
+- vers=4.1
+- lookupcache=positive
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: whisp-nfs-data
+  namespace: ${GKE_NAMESPACE}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: whisp-nfs
+  namespace: ${GKE_NAMESPACE}
+spec:
+  selector:
+    app: whisp-nfs
+  # The provisioner refuses to create volumes unless its Service exposes exactly these ports
+  ports:
+  - { name: nfs, port: 2049 }
+  - { name: nfs-udp, port: 2049, protocol: UDP }
+  - { name: nlockmgr, port: 32803 }
+  - { name: nlockmgr-udp, port: 32803, protocol: UDP }
+  - { name: mountd, port: 20048 }
+  - { name: mountd-udp, port: 20048, protocol: UDP }
+  - { name: rquotad, port: 875 }
+  - { name: rquotad-udp, port: 875, protocol: UDP }
+  - { name: rpcbind, port: 111 }
+  - { name: rpcbind-udp, port: 111, protocol: UDP }
+  - { name: statd, port: 662 }
+  - { name: statd-udp, port: 662, protocol: UDP }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: whisp-nfs
+  namespace: ${GKE_NAMESPACE}
+  labels:
+    app: whisp-nfs
+    env: ${ENVIRONMENT}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: whisp-nfs
+  template:
+    metadata:
+      labels:
+        app: whisp-nfs
+    spec:
+      serviceAccountName: whisp-nfs
+      containers:
+      - name: nfs
+        image: registry.k8s.io/sig-storage/nfs-provisioner:v4.0.8
+        args:
+        - -provisioner=whisp/nfs-${GKE_NAMESPACE}
+        # Whisp holds no NFS locks, so clients need far less than Ganesha's 90 s default to reclaim state after a restart
+        - -grace-period=30
+        env:
+        - name: POD_IP
+          valueFrom:
+            fieldRef:
+              fieldPath: status.podIP
+        - name: SERVICE_NAME
+          value: whisp-nfs
+        - name: POD_NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        ports:
+        - { name: nfs, containerPort: 2049 }
+        - { name: nfs-udp, containerPort: 2049, protocol: UDP }
+        - { name: nlockmgr, containerPort: 32803 }
+        - { name: nlockmgr-udp, containerPort: 32803, protocol: UDP }
+        - { name: mountd, containerPort: 20048 }
+        - { name: mountd-udp, containerPort: 20048, protocol: UDP }
+        - { name: rquotad, containerPort: 875 }
+        - { name: rquotad-udp, containerPort: 875, protocol: UDP }
+        - { name: rpcbind, containerPort: 111 }
+        - { name: rpcbind-udp, containerPort: 111, protocol: UDP }
+        - { name: statd, containerPort: 662 }
+        - { name: statd-udp, containerPort: 662, protocol: UDP }
+        securityContext:
+          capabilities:
+            add: [DAC_READ_SEARCH, SYS_RESOURCE]
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            memory: 512Mi
+        volumeMounts:
+        - name: export
+          mountPath: /export
+      volumes:
+      - name: export
+        persistentVolumeClaim:
+          claimName: whisp-nfs-data
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: whisp-temp
+  namespace: ${GKE_NAMESPACE}
+spec:
+  storageClassName: whisp-nfs-${GKE_NAMESPACE}
+  accessModes: [ReadWriteMany]
+  resources:
+    requests:
+      # The provisioner refuses claims larger than the free space left on its 10 GiB disk after formatting
+      storage: 9Gi

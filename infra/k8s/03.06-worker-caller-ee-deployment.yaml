@@ -54,6 +54,5 @@ spec:
           readOnly: false
       volumes:
       - name: temp
-        hostPath:
-          path: /var/lib/whisp/${GKE_NAMESPACE}
-          type: DirectoryOrCreate
+        persistentVolumeClaim:
+          claimName: whisp-temp
