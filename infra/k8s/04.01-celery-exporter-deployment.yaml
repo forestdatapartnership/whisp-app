@@ -26,7 +26,7 @@ spec:
           containerPort: 9808
         resources:
           requests:
-            cpu: 50m
+            cpu: 10m
             memory: 128Mi
           limits:
             memory: 256Mi
