@@ -17,6 +17,7 @@ spec:
         app: whisp-worker-sync
     spec:
       serviceAccountName: whisp-app-ksa
+      terminationGracePeriodSeconds: 1860
       containers:
       - name: whisp-worker-sync
         image: ${IMAGE_REGISTRY}/whisp-api:${VERSION}
