@@ -379,7 +379,7 @@ export default function ResultsPage() {
   }, [resultsUrl, tableData.length, selectionQuery]);
 
   const handleExportCsv = useCallback(() => {
-    const cols = allColumns.map((c) => c.key);
+    const cols = [...allColumns.map((c) => c.key), "geo"];
     downloadCsv(
       cols,
       tableData.map((row) => Object.fromEntries(cols.map((c) => [c, row[c]]))),
