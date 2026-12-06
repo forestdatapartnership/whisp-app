@@ -109,6 +109,9 @@ spec:
         - -provisioner=whisp/nfs-${GKE_NAMESPACE}
         # Whisp holds no NFS locks, so clients need far less than Ganesha's 90 s default to reclaim state after a restart
         - -grace-period=30
+        # File handles from the filesystem's own id, not the disk's device number: a node upgrade can attach the
+        # disk under another device name, which left every client mount stale
+        - -device-based-fsids=false
         env:
         - name: POD_IP
           valueFrom:
