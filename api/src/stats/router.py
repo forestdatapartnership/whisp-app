@@ -1,16 +1,29 @@
 import asyncio
-import time
+import logging
 
 from fastapi import APIRouter
 
+from src.codes import SystemCode
 from src.db.stats import find_public_stats
+from src.exceptions import AppError
 from src.schemas import PublicStatsResponse
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/stats", tags=["stats"])
 
-_TTL_SECONDS = 300
-_lock = asyncio.Lock()
-_cached: tuple[float, dict] = (0.0, {})
+_REFRESH_SECONDS = 300
+_stats: dict | None = None
+
+
+async def refresh_stats_periodically() -> None:
+    global _stats
+    while True:
+        try:
+            _stats = await find_public_stats()
+        except Exception:
+            logger.exception("usage statistics refresh failed")
+        await asyncio.sleep(_REFRESH_SECONDS)
 
 
 @router.get(
@@ -19,8 +32,6 @@ _cached: tuple[float, dict] = (0.0, {})
     description="Usage statistics of completed analyses, refreshed every five minutes.",
 )
 async def get_stats() -> dict:
-    global _cached
-    async with _lock:
-        if _cached[0] <= time.monotonic():
-            _cached = (time.monotonic() + _TTL_SECONDS, await find_public_stats())
-    return _cached[1]
+    if _stats is None:
+        raise AppError(SystemCode.SYSTEM_INTERNAL_SERVER_ERROR)
+    return _stats

@@ -1,4 +1,5 @@
-from contextlib import asynccontextmanager
+import asyncio
+from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI
 from fastapi.openapi.docs import get_redoc_html, get_swagger_ui_html
@@ -15,7 +16,7 @@ from src.exceptions import register
 from src.results.router import router as results_router
 from src.public_config.router import router as config_router
 from src.result_fields.router import router as result_fields_router
-from src.stats.router import router as stats_router
+from src.stats.router import refresh_stats_periodically, router as stats_router
 from src.status.router import router as status_router
 from src.submit.router import router as submit_router
 
@@ -26,9 +27,13 @@ API_PREFIX = "/api"
 async def lifespan(_app: FastAPI):
     await init_pool()
     await init_redis()
+    stats_refresh = asyncio.create_task(refresh_stats_periodically())
     try:
         yield
     finally:
+        stats_refresh.cancel()
+        with suppress(asyncio.CancelledError):
+            await stats_refresh
         await close_redis()
         await close_pool()
 
