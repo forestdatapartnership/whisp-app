@@ -116,8 +116,9 @@ WHISP utiliza las siguientes cookies:
 | `refreshToken` | Estrictamente necesaria | Renovación de la sesión de WHISP | 7 días |
 | `kc_refresh_token` | Estrictamente necesaria | Mantener su sesión de SSO para las consultas de GeoID y el cierre de sesión en SSO | 30 días |
 | `sso_state` | Estrictamente necesaria | Proteger la redirección del inicio de sesión con SSO | 5 minutos |
+| `NEXT_LOCALE` | Preferencia | Recordar el idioma que eligió | Hasta que cierre el navegador |
 
-Estas cookies son:
+Salvo `NEXT_LOCALE`, estas cookies son:
 - **HttpOnly**: no accesibles desde JavaScript en el cliente
 - **Secure**: se transmiten únicamente por HTTPS (en producción)
 - **SameSite=Strict**: no se envían con solicitudes entre sitios, salvo `sso_state`, que usa SameSite=Lax para que se siga enviando cuando la página de inicio de sesión de la FAO le redirige de vuelta

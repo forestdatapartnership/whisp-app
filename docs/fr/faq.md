@@ -26,7 +26,7 @@ Si vous avez un compte GEE, y compris un compte commercial, vous pouvez faire ex
 
 ### Quels sont les avantages de Whisp par rapport à d'autres outils ?
 
-Whisp est gratuit et open source. Il combine plusieurs jeux de données au lieu de s'appuyer sur une source unique, selon une approche de « convergence des preuves » pour évaluer le risque de non-conformité. La méthodologie, le code (disponible sur GitHub) et les jeux de données d'entrée sont transparents et publics. Les utilisateurs peuvent adapter l'API Whisp à leurs besoins et contribuer à son amélioration. Whisp collabore également avec les pays pour intégrer des jeux de données nationaux.
+Whisp est gratuit et open source. Il combine plusieurs jeux de données au lieu de s'appuyer sur une source unique, selon une approche de « convergence des preuves » pour évaluer le risque de non-conformité. La méthodologie, le code (disponible sur GitHub) et les jeux de données d'entrée sont transparents et publics. Les utilisateurs peuvent adapter l'API Whisp à leurs besoins et contribuer à son amélioration. Whisp soutient également la collaboration avec les pays pour intégrer des jeux de données nationaux.
 
 ## Données d'entrée et traitement
 
@@ -90,7 +90,7 @@ Le code de Whisp est open source, et tous ses composants peuvent être modifiés
 
 ### Puis-je ajouter mes propres données à Whisp ?
 
-Oui. Vous pouvez demander l'inclusion de nouveaux jeux de données ou intégrer vos propres données avec les notebooks Python. Pour en savoir plus, consultez la documentation GitHub (section « adding data to Whisp », en anglais) [ici](https://github.com/forestdatapartnership/whisp?tab=readme-ov-file#whisp_add_data).
+Oui. Vous pouvez demander l'inclusion de nouveaux jeux de données ou intégrer vos propres données avec les notebooks Python. Pour en savoir plus, consultez la documentation GitHub (« adding data to Whisp ») [ici](https://github.com/forestdatapartnership/whisp?tab=readme-ov-file#whisp_add_data).
 
 ### Comment pouvons-nous adapter l'arbre de décision de Whisp ?
 
@@ -105,7 +105,7 @@ Pour commencer :
 - Obtenez une clé d'API : connectez-vous, ouvrez **Clés d'API** dans le menu utilisateur et cliquez sur **Régénérer** (ou **Générer une clé** si vous n'en avez pas encore). Copiez-la immédiatement, car elle ne s'affiche qu'une seule fois, et incluez-la comme `X-API-KEY` dans l'en-tête de chaque requête
 - Choisissez votre format d'entrée : soumettez les géométries sous forme de FeatureCollection GeoJSON via `POST /api/submit/geojson`, de chaîne WKT via `POST /api/submit/wkt` ou de GeoID via `POST /api/submit/geo-ids`
 - Choisissez votre mode de traitement : définissez `async=true` dans analysisOptions pour un traitement en arrière-plan (recommandé pour les lots importants et les charges de production), ou `async=false` pour une réponse immédiate
-- Récupérez les résultats : pour les requêtes asynchrones, utilisez le token et la statusUrl renvoyés dans la réponse pour suivre l'avancement via `GET /api/status/{token}` jusqu'à ce que le statut soit analysis_completed
+- Récupérez les résultats : pour les requêtes asynchrones, utilisez le jeton et la statusUrl renvoyés dans la réponse pour suivre l'avancement via `GET /api/status/{token}` jusqu'à ce que le statut soit analysis_completed
 
 Des limites de débit par défaut s'appliquent par clé d'API ; contactez l'équipe Whisp si votre cas d'utilisation nécessite des limites plus élevées. Le code source est ouvert et peut être auto-hébergé avec vos propres identifiants Google Earth Engine.
 
@@ -115,7 +115,7 @@ Oui, indirectement. Whisp ne se connecte pas directement aux systèmes cadastrau
 
 ### Puis-je utiliser des images de drone à haute résolution ou des cartes foncières locales comme couche personnalisée pour mon évaluation des risques ?
 
-Oui. Vous pouvez inclure des couches spatiales personnalisées (images de drone, cartes foncières ou tout autre jeu de données matriciel) avec la pile Whisp et modifier les arbres de décision dans les notebooks pour produire une analyse de risque personnalisée. La couche doit être importée dans GEE comme ressource d'image GeoTIFF et mise en forme comme couche binaire (valeurs de pixel 0 ou 1, où 1 indique la présence de l'élément). Il vous faudra aussi un projet GEE Cloud (enregistré pour un usage commercial s'il sert à la conformité commerciale) et une certaine expérience de Python et de GEE.
+Oui. Vous pouvez inclure des couches spatiales personnalisées (images de drone, cartes foncières ou tout autre jeu de données matriciel) avec la pile Whisp et modifier les arbres de décision dans les notebooks pour produire une analyse de risque personnalisée. La couche doit être importée dans GEE comme ressource d'image GeoTIFF et mise en forme comme couche binaire (valeurs de pixel 0 ou 1, où 1 indique la présence de l'élément). Il vous faudra aussi un projet GEE Cloud (enregistré pour un usage commercial s'il sert à la conformité aux réglementations commerciales) et une certaine expérience de Python et de GEE.
 
 Nous étendons cette souplesse à l'application web et à l'API afin de réduire les obstacles à l'avenir.
 
@@ -129,7 +129,7 @@ Actuellement, la seule façon d'exécuter une analyse Whisp modifiée passe par 
 
 Oui. Whisp utilise l'authentification unique (SSO) de la FAO, de sorte que Whisp ne manipule jamais votre mot de passe SSO. Les jetons JWT sont stockés dans des cookies HttpOnly, Secure et SameSite=Strict, l'API applique une limitation du débit, et aucun cookie de suivi ou publicitaire n'est utilisé.
 
-Les géométries sont stockées temporairement sur le système de fichiers du serveur pendant la durée de l'analyse, mais ne sont pas conservées de façon permanente. Les fichiers temporaires sont supprimés automatiquement, comme le décrit la [politique de confidentialité](./legal/privacy-policy), et chaque requête est associée à un identifiant aléatoire (UUID), sans information permettant d'identifier l'utilisateur. Seules les coordonnées des géométries et des paramètres techniques (p. ex. nationalCodes, unitType) sont envoyés à Google Earth Engine (GEE), jamais les identifiants d'utilisateur, les adresses e-mail, les adresses IP ni les clés d'API. GEE agit uniquement comme moteur de calcul et ne stocke aucune donnée personnelle des utilisateurs de WHISP. L'analyse géospatiale s'exécute entièrement côté serveur, et l'interface ne communique pas directement avec Google Earth Engine (GEE). Pour en savoir plus, consultez [Anonymisation des données dans WHISP et leur analyse avec Google Earth Engine](./legal/gee-data-separation).
+Les géométries sont stockées temporairement sur le système de fichiers du serveur pendant la durée de l'analyse, mais ne sont pas conservées de façon permanente. Les fichiers temporaires sont supprimés automatiquement, comme le décrit la [politique de confidentialité](./legal/privacy-policy), et chaque requête est associée à un identifiant aléatoire (UUID), sans information permettant d'identifier l'utilisateur. Google Earth Engine (GEE) ne reçoit que les coordonnées des géométries et les paramètres techniques (p. ex. nationalCodes, unitType), jamais les identifiants d'utilisateur, les adresses e-mail, les adresses IP ni les clés d'API. GEE agit uniquement comme moteur de calcul et ne stocke aucune donnée personnelle des utilisateurs de WHISP. L'analyse géospatiale s'exécute entièrement côté serveur, et l'interface ne communique pas directement avec Google Earth Engine (GEE). Pour en savoir plus, consultez [Séparation des données GEE](./legal/gee-data-separation).
 
 ### Mes appels à l'API sont-ils enregistrés d'une manière ou d'une autre ?
 
@@ -167,15 +167,15 @@ Le [fichier README](https://github.com/forestdatapartnership/whisp?tab=readme-ov
 
 ### Les résultats de l'évaluation des risques changeront-ils au fil des mises à jour des jeux de données de Whisp ?
 
-Oui. Les résultats peuvent changer à mesure que les jeux de données sous-jacents sont mis à jour ou améliorés. Les évaluations restent ainsi aussi précises et à jour que possible.
+Oui. Les résultats peuvent changer à mesure que les jeux de données sous-jacents sont mis à jour ou améliorés. Cela contribue à maintenir les évaluations aussi précises et à jour que possible.
 
-### Qu'est-ce que WhispMap ?
+### Qu'est-ce que Whisp Map ?
 
-WhispMap est l'interface cartographique web interactive d'Open Foris Whisp. Elle permet de visualiser, d'explorer et d'analyser des informations à l'échelle de la parcelle et les résultats de l'évaluation des risques directement sur une carte, à l'aide de nombreux jeux de données géospatiales sur les forêts, l'utilisation des terres, les produits de base et la déforestation. [Accéder à WhispMap](https://whisp.earthmap.org/?map=%7B%22center%22%3A%7B%22lat%22%3A7%2C%22lng%22%3A4%7D%2C%22zoom%22%3A3%2C%22mapType%22%3A%22satellite%22%7D)
+Whisp Map est l'interface cartographique web interactive d'Open Foris Whisp. Elle permet de visualiser, d'explorer et d'analyser des informations à l'échelle de la parcelle et les résultats de l'évaluation des risques directement sur une carte, à l'aide de nombreux jeux de données géospatiales sur les forêts, l'utilisation des terres, les produits de base et la déforestation. [Accéder à Whisp Map](https://whisp.earthmap.org/?map=%7B%22center%22%3A%7B%22lat%22%3A7%2C%22lng%22%3A4%7D%2C%22zoom%22%3A3%2C%22mapType%22%3A%22satellite%22%7D)
 
-### Existe-t-il un moyen d'expliquer les classifications de risque de Whisp, comme « risque élevé » (« high risk »), aux agriculteurs sur le terrain ?
+### Existe-t-il un moyen d'expliquer les classifications de risque de Whisp, comme « risque élevé », aux agriculteurs sur le terrain ?
 
-Oui. WhispMap intègre déjà une fonction bêta d'explication assistée par l'IA, conçue pour aider les utilisateurs à mieux comprendre les classifications de risque dans un langage simple et accessible. La solution continue d'être développée pour fournir des explications contextuelles plus claires des risques identifiés et des jeux de données qui contribuent à l'évaluation.
+Oui. Whisp Map intègre déjà une fonction bêta d'explication assistée par l'IA, conçue pour aider les utilisateurs à mieux comprendre les classifications de risque dans un langage simple et accessible. La solution continue d'être développée pour fournir des explications contextuelles plus claires des risques identifiés et des jeux de données qui contribuent à l'évaluation.
 
 ### Les résultats de l'évaluation des risques sont-ils disponibles par produit de base ?
 
@@ -188,15 +188,15 @@ Oui. WhispMap intègre déjà une fonction bêta d'explication assistée par l'I
 
 Vous pouvez analyser plusieurs produits de base ensemble puis sélectionner la colonne de risque de chacun, ou filtrer les résultats par produit de base selon vos besoins.
 
-### Quelle est exactement la différence entre un résultat « risque élevé » (« high risk ») et un résultat « informations supplémentaires nécessaires » (« more info needed ») dans le tableau de bord ?
+### Quelle est exactement la différence entre un résultat « risque élevé » et un résultat « informations complémentaires requises » dans le tableau de bord ?
 
 En bref, la différence tient à la présence de preuves de perte de couvert arboré après 2020. La version longue apporte un peu de contexte :
 
-**« Risque élevé » (« high risk »)** signifie qu'il existe des preuves de perte de couvert arboré sur la parcelle après fin 2020, ce qui correspond à une déforestation au sens de réglementations comme le RDUE.
+**« Risque élevé »** signifie qu'il existe des preuves de perte de couvert arboré sur la parcelle après fin 2020, ce qui est compatible avec une déforestation au sens de réglementations comme le RDUE.
 
-Une parcelle obtient un **« risque faible » (« low risk »)** par l'une de trois voies : absence de couvert arboré fin 2020, détection d'une production agricole fin 2020 par un jeu de données sur les produits de base, ou (PCrop uniquement) perturbation antérieure à 2020 indiquant que la plantation a été établie avant la date butoir.
+Une parcelle obtient un **« risque faible »** par l'une de trois voies : absence de couvert arboré fin 2020, détection d'une production agricole fin 2020 par un jeu de données sur les produits de base, ou (PCrop uniquement) perturbation antérieure à 2020 suggérant que la plantation a été établie avant la date butoir.
 
-**« Informations supplémentaires nécessaires » (« more info needed »)** correspond aux cas où aucune de ces conditions n'est remplie : couvert arboré présent, aucun produit de base détecté, aucune perturbation ni avant ni après 2020. La parcelle peut être un système agroforestier légitime (reconnu comme non forestier au sens du RDUE, par exemple), une forêt naturelle ou un défrichement non détecté. Il s'agit d'une demande de preuves, pas d'un rejet.
+**« Informations complémentaires requises »** correspond aux cas où aucune de ces conditions n'est remplie : couvert arboré présent, aucun produit de base détecté, aucune perturbation ni avant ni après 2020. La parcelle peut être un système agroforestier légitime (reconnu comme non forestier au sens du RDUE, par exemple), une forêt naturelle ou un défrichement non détecté. Il s'agit d'une demande de preuves, pas d'un rejet.
 
 ### Comment améliorer la convergence des preuves de Whisp ?
 
@@ -212,7 +212,7 @@ Whisp applique la définition de la forêt de la [FAO](https://www.fao.org/4/y19
 
 - Superficie minimale : 0,5 hectare
 - Hauteur des arbres : au moins 5 mètres à maturité
-- Couvert forestier : plus de 10 % de la surface (ou densité de peuplement équivalente)
+- Couvert arboré : plus de 10 % de la surface (ou densité de peuplement équivalente)
 
 Cette définition est cohérente avec celle utilisée dans la couche forestière mondiale EUFO du JRC.
 

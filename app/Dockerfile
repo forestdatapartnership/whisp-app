@@ -8,8 +8,6 @@ ARG VERSION
 ENV NEXT_PUBLIC_APP_VERSION=$VERSION
 WORKDIR /app
 COPY app ./
-COPY docs /docs
-COPY LICENSE /LICENSE
 COPY --from=deps /app/node_modules ./node_modules
 RUN npm run build
 

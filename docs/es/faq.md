@@ -8,7 +8,7 @@ Hay un breve video de demostración en YouTube: [Open Foris Whisp - Demo](https:
 
 ### ¿Whisp es gratuito y necesito un acuerdo formal con la FAO?
 
-Sí. Whisp es gratuito y de código abierto, incluidas la aplicación y la API de Whisp y el complemento de QGIS. Whisp se publica bajo la [Licencia MIT](./legal/license), que permite el uso comercial. El uso de la API se rige por nuestras [Condiciones de uso](./legal/terms-of-service). Se agradece la atribución, pero la licencia no la exige actualmente; esto podría cambiar en el futuro.
+Sí. Whisp es gratuito y de código abierto, incluidos la aplicación y la API de Whisp y el complemento de QGIS. Whisp se publica bajo la [Licencia MIT](./legal/license), que permite el uso comercial. El uso de la API se rige por nuestras [Condiciones de uso](./legal/terms-of-service). Se agradece el reconocimiento a Whisp, pero la licencia no lo exige actualmente; esto podría cambiar en el futuro.
 
 Las capas de datos utilizadas en el análisis pueden proceder de proveedores externos, cada uno con sus propias condiciones. Se enumeran, con sus fuentes, en la [descripción de las capas](https://github.com/forestdatapartnership/whisp/blob/main/layers_description.md); consulte las condiciones de cada proveedor sobre el uso comercial y la atribución.
 
@@ -26,7 +26,7 @@ Si tiene una cuenta de GEE, incluso una comercial, puede hacer que la API de Whi
 
 ### ¿Qué ventajas tiene Whisp frente a otras herramientas?
 
-Whisp es gratuito y de código abierto. Combina varios conjuntos de datos en lugar de depender de una sola fuente, con un enfoque de «convergencia de evidencias» para evaluar el riesgo de incumplimiento. La metodología, el código (disponible en GitHub) y los conjuntos de datos de entrada son transparentes y públicos. Los usuarios pueden adaptar la API de Whisp a sus necesidades y contribuir con mejoras. Whisp también colabora con los países para integrar conjuntos de datos nacionales.
+Whisp es gratuito y de código abierto. Combina varios conjuntos de datos en lugar de depender de una sola fuente, con un enfoque de «convergencia de evidencias» para evaluar el riesgo de incumplimiento. La metodología, el código (disponible en GitHub) y los conjuntos de datos de entrada son transparentes y públicos. Los usuarios pueden adaptar la API de Whisp a sus necesidades y contribuir con mejoras. Whisp también apoya la colaboración con los países para integrar conjuntos de datos nacionales.
 
 ## Entrada y procesamiento de datos
 
@@ -56,8 +56,8 @@ Whisp aplica límites de capacidad para garantizar un acceso rápido y equitativ
 
 - Cada cuenta puede ejecutar un número limitado de análisis a la vez.
 - Cada clave de API puede enviar un número limitado de solicitudes por minuto.
-- Las geometrías por solicitud y los tiempos de espera difieren entre el modo síncrono (`async=false`) y el asíncrono (`async=true`).
-- El tamaño de la solicitud y la superficie de cada parcela también están limitados.
+- El número de geometrías por solicitud y los tiempos límite difieren entre el modo síncrono (`async=false`) y el asíncrono (`async=true`).
+- El tamaño de la solicitud y la superficie de las parcelas también están limitados.
 - Los valores actuales se publican en [/api/config](/api/config).
 
 *Nota: si usa los notebooks de Python de Whisp con su propia cuenta de Google Earth Engine, no se aplican límites fijos de geometrías.*
@@ -90,7 +90,7 @@ El código de Whisp es abierto y todos sus componentes pueden modificarse. Sus r
 
 ### ¿Puedo añadir mis propios datos a Whisp?
 
-Sí. Puede solicitar la inclusión de nuevos conjuntos de datos o integrar sus propios datos con los notebooks de Python. Encontrará más información en la documentación de GitHub (sección «adding data to Whisp», en inglés) [aquí](https://github.com/forestdatapartnership/whisp?tab=readme-ov-file#whisp_add_data).
+Sí. Puede solicitar la inclusión de nuevos conjuntos de datos o integrar sus propios datos con los notebooks de Python. Encontrará más información en la documentación de GitHub («adding data to Whisp») [aquí](https://github.com/forestdatapartnership/whisp?tab=readme-ov-file#whisp_add_data).
 
 ### ¿Cómo podemos adaptar el árbol de decisión de Whisp?
 
@@ -129,7 +129,7 @@ Actualmente, la única forma de ejecutar un análisis de Whisp modificado es a t
 
 Sí. Whisp usa el inicio de sesión único (SSO) de la FAO, de modo que Whisp nunca maneja su contraseña de SSO. Los tokens JWT se guardan en cookies HttpOnly, Secure y SameSite=Strict, la API aplica límites de solicitudes y no se usan cookies de seguimiento ni de publicidad.
 
-Las geometrías se guardan temporalmente en el sistema de archivos del servidor mientras dura el análisis, pero no se conservan de forma permanente. Los archivos temporales se eliminan automáticamente, como se describe en la [política de privacidad](./legal/privacy-policy), y cada solicitud se asocia a un identificador aleatorio (UUID), sin información que identifique al usuario. A Google Earth Engine (GEE) solo se envían las coordenadas de las geometrías y parámetros técnicos (p. ej., nationalCodes, unitType), nunca identificadores de usuario, correos electrónicos, direcciones IP ni claves de API. GEE actúa únicamente como motor de cálculo y no almacena ningún dato personal de los usuarios de WHISP. El análisis geoespacial se ejecuta íntegramente en el servidor, y la interfaz no se comunica directamente con Google Earth Engine (GEE). Para más información, consulte [Anonimización de datos en WHISP y su análisis con Google Earth Engine](./legal/gee-data-separation).
+Las geometrías se guardan temporalmente en el sistema de archivos del servidor mientras dura el análisis, pero no se conservan de forma permanente. Los archivos temporales se eliminan automáticamente, como se describe en la [política de privacidad](./legal/privacy-policy), y cada solicitud se asocia a un identificador aleatorio (UUID), sin información que identifique al usuario. A Google Earth Engine (GEE) solo se envían las coordenadas de las geometrías y parámetros técnicos (p. ej., nationalCodes, unitType), nunca identificadores de usuario, correos electrónicos, direcciones IP ni claves de API. GEE actúa únicamente como motor de cálculo y no almacena ningún dato personal de los usuarios de WHISP. El análisis geoespacial se ejecuta íntegramente en el servidor, y la interfaz no se comunica directamente con Google Earth Engine (GEE). Para más información, consulte [Separación de datos de GEE](./legal/gee-data-separation).
 
 ### ¿Se registran de algún modo mis llamadas a la API?
 
@@ -138,7 +138,7 @@ Sí, pero solo se registran metadatos operativos. Cada solicitud crea un registr
 - Tipo de solicitud (`ui` o `api`)
 - Su cuenta y la clave de API utilizada
 - Dirección IP
-- Versión de la API y endpoint
+- Versión de la API y punto de conexión
 - Opciones de análisis
 - Número de entidades y estado del procesamiento
 - Marcas de tiempo
@@ -167,15 +167,15 @@ El [archivo README](https://github.com/forestdatapartnership/whisp?tab=readme-ov
 
 ### ¿Cambiarán con el tiempo los resultados de la evaluación de riesgo a medida que se actualicen los conjuntos de datos en Whisp?
 
-Sí. Los resultados pueden cambiar a medida que se actualizan o mejoran los conjuntos de datos subyacentes. Así, las evaluaciones se mantienen lo más precisas y actualizadas posible.
+Sí. Los resultados pueden cambiar a medida que se actualizan o mejoran los conjuntos de datos subyacentes. Esto ayuda a que las evaluaciones se mantengan lo más precisas y actualizadas posible.
 
-### ¿Qué es WhispMap?
+### ¿Qué es Whisp Map?
 
-WhispMap es la interfaz de mapa web interactivo de Open Foris Whisp. Permite visualizar, explorar y analizar información a nivel de parcela y resultados de la evaluación de riesgo directamente en un mapa, con múltiples conjuntos de datos geoespaciales sobre bosques, uso de la tierra, productos básicos y deforestación. [Acceder a WhispMap](https://whisp.earthmap.org/?map=%7B%22center%22%3A%7B%22lat%22%3A7%2C%22lng%22%3A4%7D%2C%22zoom%22%3A3%2C%22mapType%22%3A%22satellite%22%7D)
+Whisp Map es la interfaz de mapa web interactivo de Open Foris Whisp. Permite visualizar, explorar y analizar información a nivel de parcela y resultados de la evaluación de riesgo directamente en un mapa, con múltiples conjuntos de datos geoespaciales sobre bosques, uso de la tierra, productos básicos y deforestación. [Acceder a Whisp Map](https://whisp.earthmap.org/?map=%7B%22center%22%3A%7B%22lat%22%3A7%2C%22lng%22%3A4%7D%2C%22zoom%22%3A3%2C%22mapType%22%3A%22satellite%22%7D)
 
-### ¿Hay alguna forma de explicar las clasificaciones de riesgo de Whisp, como «riesgo alto» («high risk»), a los agricultores sobre el terreno?
+### ¿Hay alguna forma de explicar las clasificaciones de riesgo de Whisp, como «riesgo alto», a los agricultores sobre el terreno?
 
-Sí. WhispMap ya incluye una función beta de explicación asistida por IA, diseñada para ayudar a los usuarios a entender mejor las clasificaciones de riesgo en un lenguaje sencillo y accesible. La solución se sigue desarrollando para ofrecer explicaciones contextuales más claras de los riesgos identificados y de los conjuntos de datos que contribuyen a la evaluación.
+Sí. Whisp Map ya incluye una función beta de explicación asistida por IA, diseñada para ayudar a los usuarios a entender mejor las clasificaciones de riesgo en un lenguaje sencillo y accesible. La solución se sigue desarrollando para ofrecer explicaciones contextuales más claras de los riesgos identificados y de los conjuntos de datos que contribuyen a la evaluación.
 
 ### ¿Hay resultados de la evaluación de riesgo por producto básico?
 
@@ -188,15 +188,15 @@ Sí. WhispMap ya incluye una función beta de explicación asistida por IA, dise
 
 Puede analizar varios productos básicos a la vez y luego seleccionar la columna de riesgo de cada uno, o filtrar los resultados por producto básico según sea necesario.
 
-### ¿Cuál es exactamente la diferencia entre un resultado de «riesgo alto» («high risk») y uno de «se necesita más información» («more info needed») en el panel?
+### ¿Cuál es exactamente la diferencia entre un resultado de «riesgo alto» y uno de «se necesita más información» en el panel?
 
 En resumen, la diferencia es la evidencia de pérdida de cobertura arbórea después de 2020. La versión larga aporta algo de contexto:
 
-**«Riesgo alto» («high risk»)** significa que hay evidencia de pérdida de cobertura arbórea en la parcela después de finales de 2020, compatible con deforestación según normativas como el EUDR.
+**«Riesgo alto»** significa que hay evidencia de pérdida de cobertura arbórea en la parcela después de finales de 2020, compatible con deforestación según normativas como el EUDR.
 
-Una parcela llega a **«riesgo bajo» («low risk»)** por una de tres vías: no había cobertura arbórea a finales de 2020, un conjunto de datos de productos básicos detecta producción agrícola a finales de 2020 o (solo para PCrop) una perturbación anterior a 2020 indica que la plantación se estableció antes de la fecha límite.
+Una parcela llega a **«riesgo bajo»** por una de tres vías: no había cobertura arbórea a finales de 2020, un conjunto de datos de productos básicos detecta producción agrícola a finales de 2020 o (solo para PCrop) una perturbación anterior a 2020 sugiere que la plantación se estableció antes de la fecha límite.
 
-**«Se necesita más información» («more info needed»)** es lo que queda cuando no se cumple ninguna de esas condiciones: hay cobertura arbórea, no se detecta ningún producto básico y no hay perturbaciones ni antes ni después de 2020. La parcela podría ser un sistema agroforestal legítimo (reconocido como no forestal en el EUDR, por ejemplo), bosque natural o un desbroce no detectado. Es una solicitud de evidencias, no un rechazo.
+**«Se necesita más información»** es lo que queda cuando no se cumple ninguna de esas condiciones: hay cobertura arbórea, no se detecta ningún producto básico y no hay perturbaciones ni antes ni después de 2020. La parcela podría ser un sistema agroforestal legítimo (reconocido como no forestal en el EUDR, por ejemplo), bosque natural o un desmonte no detectado. Es una solicitud de evidencias, no un rechazo.
 
 ### ¿Cómo puedo mejorar la convergencia de evidencias de Whisp?
 

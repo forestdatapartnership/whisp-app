@@ -129,7 +129,7 @@ Currently the only way to run a modified Whisp analysis is via the notebook path
 
 Yes. Whisp uses FAO single sign-on, so Whisp never handles your SSO password. JWT tokens are stored in HttpOnly, Secure and SameSite=Strict cookies, the API applies rate limiting, and no tracking or advertising cookies are used.
 
-Geometries are stored temporarily on the server filesystem for the duration of the analysis, but are not permanently saved. Temporary files are automatically deleted, as described in the [privacy policy](./legal/privacy-policy), and each request is associated with a random identifier (UUID), with no user-identifiable information. Only geometry coordinates and technical parameters (e.g. nationalCodes, unitType) are sent to Google Earth Engine (GEE) — never user IDs, emails, IPs, or API keys. GEE acts purely as a computation engine and does not store any WHISP user personal data. The geospatial analysis runs entirely server-side, and the frontend does not communicate directly with Google Earth Engine (GEE). For further information, please review the [Data anonymisation in WHISP and its analysis using Google Earth Engine](./legal/gee-data-separation).
+Geometries are stored temporarily on the server filesystem for the duration of the analysis, but are not permanently saved. Temporary files are automatically deleted, as described in the [privacy policy](./legal/privacy-policy), and each request is associated with a random identifier (UUID), with no user-identifiable information. Only geometry coordinates and technical parameters (e.g. nationalCodes, unitType) are sent to Google Earth Engine (GEE) — never user IDs, emails, IPs, or API keys. GEE acts purely as a computation engine and does not store any WHISP user personal data. The geospatial analysis runs entirely server-side, and the frontend does not communicate directly with Google Earth Engine (GEE). For further information, please review [GEE Data Separation](./legal/gee-data-separation).
 
 ### Are my request calls in the API logged in any way?
 
@@ -169,13 +169,13 @@ The GitHub [README file](https://github.com/forestdatapartnership/whisp?tab=read
 
 Yes. Results may change as underlying datasets are updated or improved. This helps ensure assessments remain as accurate and up to date as possible.
 
-### What is WhispMap?
+### What is Whisp Map?
 
-WhispMap is the interactive web map interface of Open Foris Whisp. It allows users to visualize, explore, and analyse plot-level information and risk assessment results directly on a map using multiple geospatial datasets related to forests, land use, commodities, and deforestation. [Access WhispMap](https://whisp.earthmap.org/?map=%7B%22center%22%3A%7B%22lat%22%3A7%2C%22lng%22%3A4%7D%2C%22zoom%22%3A3%2C%22mapType%22%3A%22satellite%22%7D)
+Whisp Map is the interactive web map interface of Open Foris Whisp. It allows users to visualize, explore, and analyse plot-level information and risk assessment results directly on a map using multiple geospatial datasets related to forests, land use, commodities, and deforestation. [Access Whisp Map](https://whisp.earthmap.org/?map=%7B%22center%22%3A%7B%22lat%22%3A7%2C%22lng%22%3A4%7D%2C%22zoom%22%3A3%2C%22mapType%22%3A%22satellite%22%7D)
 
 ### Is there a way to explain Whisp risk classifications, such as “high risk”, to farmers in the field?
 
-Yes. WhispMap already includes a beta AI-assisted explanation feature designed to help users better understand risk classifications in simple, user-friendly language. The solution is currently being further developed to provide clearer contextual explanations of identified risks and the datasets contributing to the assessment.
+Yes. Whisp Map already includes a beta AI-assisted explanation feature designed to help users better understand risk classifications in simple, user-friendly language. The solution is currently being further developed to provide clearer contextual explanations of identified risks and the datasets contributing to the assessment.
 
 ### Are risk assessment results available per commodity?
 

@@ -1,12 +1,14 @@
-import fs from 'fs';
-import path from 'path';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import rehypeRaw from 'rehype-raw';
 import rehypeSlug from 'rehype-slug';
 import { getLocale } from 'next-intl/server';
 import { CenteredShell } from '@/components/layout/page-section';
-import { REPO_ROOT } from '@/lib/server/repo-root';
+
+const RAW_BASE_URL = 'https://raw.githubusercontent.com/forestdatapartnership/whisp-app/main';
+
+function fetchDoc(...segments: string[]) {
+  return fetch(`${RAW_BASE_URL}/${segments.filter(Boolean).join('/')}`, { next: { revalidate: 300 } });
+}
 
 export async function MarkdownPage({
   fileName,
@@ -15,9 +17,14 @@ export async function MarkdownPage({
   fileName: string;
   baseDir?: string;
 }) {
-  const localized = path.join(REPO_ROOT, baseDir, await getLocale(), fileName);
-  const fullPath = fs.existsSync(localized) ? localized : path.join(REPO_ROOT, baseDir, fileName);
-  const content = fs.readFileSync(fullPath, 'utf-8');
+  let response = await fetchDoc(baseDir, await getLocale(), fileName);
+  if (response.status === 404) {
+    response = await fetchDoc(baseDir, fileName);
+  }
+  if (!response.ok) {
+    throw new Error(`Failed to load ${fileName}: ${response.status}`);
+  }
+  const content = await response.text();
 
   return (
     <CenteredShell className="items-start py-10">
@@ -32,7 +39,7 @@ export async function MarkdownPage({
           'dark:prose-invert',
         ].join(' ')}
       >
-        <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw, rehypeSlug]}>
+        <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSlug]}>
           {content}
         </ReactMarkdown>
       </article>
