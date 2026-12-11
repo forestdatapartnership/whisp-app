@@ -19,7 +19,7 @@ Uma geometria ainda pode ser um dado pessoal dependendo do contexto, por exemplo
 
 | Dado | Onde | Por quanto tempo |
 |---|---|---|
-| Geometrias enviadas e resultados das análises | Arquivos temporários no servidor | Excluídos automaticamente em até 15 minutos |
+| Geometrias enviadas e resultados das análises | Arquivos temporários no servidor | Excluídos automaticamente em até 15 minutos após a conclusão da análise; as geometrias de análises que terminam sem resultado são excluídas após 24 horas |
 | Dados baixados para o processamento local | Arquivos temporários no worker local | Excluídos ao fim da análise |
 | Registros das tarefas de análise: IDs do usuário e da chave de API, endereço IP, agente (`ui` ou `api`), endpoint, opções de análise, número de talhões, áreas e número de vértices, status, mensagens de erro, carimbos de data/hora | Banco de dados (`analysis_jobs`) | Mantidos para a operação do serviço; os endereços IP são anonimizados após 90 dias |
 | Credenciais do Earth Engine que você envia | Fila de tarefas | Somente enquanto a análise aguarda ou é executada; nunca são salvas com os dados de entrada nem com os registros das tarefas |

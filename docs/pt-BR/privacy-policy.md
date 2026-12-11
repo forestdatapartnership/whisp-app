@@ -2,7 +2,7 @@
 
 *Esta tradução é fornecida apenas para fins informativos. Em caso de divergência, prevalece a versão em inglês.*
 
-**Última atualização:** novembro de 2026
+**Última atualização:** dezembro de 2026
 
 ## 1. Sobre esta política
 
@@ -33,7 +33,6 @@ Ao usar o serviço WHISP, coletamos automaticamente:
 | Dado | Finalidade | Retenção |
 |---|---|---|
 | **Endereço IP** | Segurança, prevenção de abusos, limitação de taxa | Anonimizado após o período de retenção configurável (padrão: 90 dias) |
-| **Agente de usuário** | Depuração, compatibilidade | Política de rotação de logs |
 | **Chave de API** | Controle de acesso à API e limitação de taxa; uma chave é criada automaticamente no seu primeiro login | Até a revogação ou a exclusão da conta |
 
 ### 2.3 Dados de análise
@@ -83,7 +82,7 @@ Usamos seus dados pessoais exclusivamente para:
 | Categoria de dados | Período de retenção |
 |---|---|
 | **Dados da conta** (nome, e-mail, identificador do SSO; hash da senha nas contas próprias do WHISP) | Até você excluir sua conta |
-| **Geometrias enviadas e resultados das análises** | Excluídos automaticamente em até 15 minutos |
+| **Geometrias enviadas e resultados das análises** | Excluídos automaticamente em até 15 minutos após a conclusão da análise; as geometrias de análises que terminam sem resultado são excluídas após 24 horas |
 | **Endereços IP** nos registros de tarefas de análise | Anonimizados automaticamente após o período de retenção configurado (padrão: 90 dias) |
 | **Metadados das tarefas de análise** | Retidos para a operação do serviço; os endereços IP contidos são anonimizados conforme o cronograma acima |
 | **Chaves de API** | Até a revogação ou a exclusão da conta (exclusão lógica para a trilha de auditoria) |

@@ -76,6 +76,7 @@ export function Footer() {
   }, []);
 
   const docsLinks = [
+    { href: "/faq", label: t("faq") },
     { href: `${config?.api.url ?? "/api"}/docs`, label: t("api"), target: "_blank" },
     { href: "https://github.com/forestdatapartnership/whisp/blob/main/layers_description.md", label: t("layerDescriptions"), target: "_blank" },
   ];

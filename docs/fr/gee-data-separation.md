@@ -19,7 +19,7 @@ Une géométrie peut néanmoins constituer une donnée personnelle selon le cont
 
 | Donnée | Où | Durée |
 |---|---|---|
-| Géométries soumises et résultats d'analyse | Fichiers temporaires sur le serveur | Supprimés automatiquement dans un délai de 15 minutes |
+| Géométries soumises et résultats d'analyse | Fichiers temporaires sur le serveur | Supprimés automatiquement dans un délai de 15 minutes après la fin de l'analyse ; les géométries des analyses qui se terminent sans résultat sont supprimées au bout de 24 heures |
 | Données téléchargées pour le traitement local | Fichiers temporaires sur le processus de travail local | Supprimées à la fin de l'analyse |
 | Enregistrements des tâches d'analyse : identifiants de l'utilisateur et de la clé d'API, adresse IP, agent (`ui` ou `api`), point de terminaison, options d'analyse, nombre de parcelles, superficies et nombre de sommets, état, messages d'erreur, horodatages | Base de données (`analysis_jobs`) | Conservés pour le fonctionnement du service ; les adresses IP sont anonymisées au bout de 90 jours |
 | Identifiants Earth Engine que vous envoyez | File d'attente des tâches | Uniquement pendant que l'analyse attend ou s'exécute ; jamais enregistrés avec les données d'entrée ni avec les enregistrements des tâches |

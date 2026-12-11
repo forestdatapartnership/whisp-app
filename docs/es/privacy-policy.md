@@ -2,7 +2,7 @@
 
 *Esta traducción se ofrece únicamente a título informativo. En caso de discrepancia, prevalece la versión en inglés.*
 
-**Última actualización:** noviembre de 2026
+**Última actualización:** diciembre de 2026
 
 ## 1. Sobre esta política
 
@@ -33,7 +33,6 @@ Al utilizar el servicio WHISP, recopilamos automáticamente:
 | Dato | Finalidad | Conservación |
 |---|---|---|
 | **Dirección IP** | Seguridad, prevención de abusos, limitación de solicitudes | Anonimizada tras el periodo de conservación configurable (por defecto: 90 días) |
-| **Agente de usuario** | Depuración, compatibilidad | Política de rotación de registros |
 | **Clave de API** | Control de acceso a la API y limitación de solicitudes; se crea automáticamente la primera vez que inicia sesión | Hasta su revocación o la eliminación de la cuenta |
 
 ### 2.3 Datos de análisis
@@ -83,7 +82,7 @@ Utilizamos sus datos personales exclusivamente para:
 | Categoría de datos | Periodo de conservación |
 |---|---|
 | **Datos de la cuenta** (nombre, correo electrónico, identificador de SSO; hash de la contraseña en las cuentas propias de WHISP) | Hasta que elimine su cuenta |
-| **Geometrías enviadas y resultados de los análisis** | Se eliminan automáticamente en un plazo de 15 minutos |
+| **Geometrías enviadas y resultados de los análisis** | Se eliminan automáticamente en un plazo de 15 minutos tras completarse el análisis; las geometrías de los análisis que terminan sin resultado se eliminan transcurridas 24 horas |
 | **Direcciones IP** en los registros de trabajos de análisis | Anonimizadas automáticamente tras el periodo de conservación configurado (por defecto: 90 días) |
 | **Metadatos de los trabajos de análisis** | Conservados para el funcionamiento del servicio; las direcciones IP que contienen se anonimizan según el calendario anterior |
 | **Claves de API** | Hasta su revocación o la eliminación de la cuenta (eliminación lógica para el registro de auditoría) |

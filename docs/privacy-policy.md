@@ -1,6 +1,6 @@
 # WHISP Privacy Policy
 
-**Last updated:** November 2026
+**Last updated:** December 2026
 
 ## 1. About This Policy
 
@@ -31,7 +31,6 @@ When you use the WHISP service, we automatically collect:
 | Data | Purpose | Retention |
 |---|---|---|
 | **IP address** | Security, abuse prevention, rate limiting | Anonymised after configurable retention period (default: 90 days) |
-| **User agent** | Debugging, compatibility | Log rotation policy |
 | **API key** | API access control and rate limiting; one is created automatically when you first sign in | Until revoked or account deleted |
 
 ### 2.3 Analysis Data
@@ -81,7 +80,7 @@ We do **not** use your data for:
 | Data Category | Retention Period |
 |---|---|
 | **Account data** (name, email, SSO identifier; password hash for WHISP-only accounts) | Until you delete your account |
-| **Submitted geometries and analysis results** | Deleted automatically within 15 minutes |
+| **Submitted geometries and analysis results** | Deleted automatically within 15 minutes after the analysis completes; geometries of analyses that end without a result are deleted after 24 hours |
 | **IP addresses** in analysis job records | Automatically anonymised after the configured retention period (default: 90 days) |
 | **Analysis job metadata** | Retained for service operation; IP addresses within are anonymised per the schedule above |
 | **API keys** | Until revoked or account deleted (soft-deleted for audit trail) |
