@@ -127,9 +127,9 @@ Atualmente, a única forma de executar uma análise modificada do Whisp é pelos
 
 ### Meus dados estão seguros?
 
-Sim. O Whisp usa o login único (SSO) da FAO, de modo que o Whisp nunca lida com sua senha do SSO. Os tokens JWT são armazenados em cookies HttpOnly, Secure e SameSite=Strict, a API aplica limitação de taxa, e não são usados cookies de rastreamento nem de publicidade.
+Sim. O Whisp usa o login único (SSO) da FAO, de modo que o Whisp nunca armazena sua senha do SSO. Os tokens JWT são armazenados em cookies HttpOnly, Secure e SameSite=Strict, a API aplica limitação de taxa, e não são usados cookies de rastreamento nem de publicidade.
 
-As geometrias são armazenadas temporariamente no sistema de arquivos do servidor durante a análise, mas não são salvas de forma permanente. Os arquivos temporários são excluídos automaticamente, conforme descrito na [política de privacidade](./legal/privacy-policy), e cada solicitação é associada a um identificador aleatório (UUID), sem informações que identifiquem o usuário. Somente as coordenadas das geometrias e parâmetros técnicos (por exemplo, nationalCodes, unitType) são enviados ao Google Earth Engine (GEE), nunca IDs de usuário, e-mails, endereços IP ou chaves de API. O GEE atua apenas como mecanismo de cálculo e não armazena nenhum dado pessoal dos usuários do WHISP. A análise geoespacial é executada inteiramente no servidor, e a interface não se comunica diretamente com o Google Earth Engine (GEE). Para mais informações, consulte [Separação de dados do GEE](./legal/gee-data-separation).
+As geometrias são armazenadas temporariamente no sistema de arquivos do servidor, mas não são salvas de forma permanente. Os arquivos temporários são excluídos automaticamente, de acordo com o [Aviso de Proteção de Dados e Privacidade](https://www.fao.org/contact-us/data-protection-and-privacy/en/) da FAO, e são nomeados com um identificador aleatório (UUID). Somente as coordenadas das geometrias e parâmetros técnicos (por exemplo, nationalCodes, unitType) são enviados ao Google Earth Engine (GEE), nunca IDs de usuário, e-mails, endereços IP ou chaves de API. O GEE atua apenas como mecanismo de cálculo e não armazena nenhum dado pessoal dos usuários do WHISP. A análise geoespacial é executada inteiramente no servidor, e a interface não se comunica diretamente com o Google Earth Engine (GEE). Seu navegador carrega os mapas de fundo diretamente do Google, da CARTO e do OpenStreetMap, que recebem seu endereço IP e a área do mapa que você visualiza. Para mais informações, consulte [Separação de dados do GEE](./legal/gee-data-separation).
 
 ### Minhas chamadas à API são registradas de alguma forma?
 
@@ -140,10 +140,10 @@ Sim, mas apenas metadados operacionais são registrados. Cada solicitação cria
 - Endereço IP
 - Versão da API e endpoint
 - Opções de análise
-- Número de feições e status do processamento
+- Número de feições, áreas e número de vértices, status do processamento e mensagens de erro
 - Carimbos de data e hora
 
-Suas geometrias não são registradas no banco de dados. Os endereços IP são anonimizados automaticamente (apagados) após um período de retenção configurável, conforme descrito na [política de privacidade](./legal/privacy-policy). Os logs do aplicativo registram apenas as solicitações que falharam (endereço IP, método, caminho e código de status), para depuração e segurança, e são mantidos por um período limitado.
+Suas geometrias não são registradas no banco de dados. Os endereços IP são anonimizados automaticamente (apagados) após um período de retenção configurável, de acordo com o [Aviso de Proteção de Dados e Privacidade](https://www.fao.org/contact-us/data-protection-and-privacy/en/) da FAO. Os logs do aplicativo registram as solicitações que falharam (endereço IP, método, caminho e código de status) e cada análise com os IDs da tarefa, da conta e da chave de API, para depuração e segurança, e são mantidos por um período limitado.
 
 ## Resultados, conjuntos de dados e avaliação de risco
 

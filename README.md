@@ -398,7 +398,7 @@ For direct library use without the API, see the [openforis-whisp package](https:
 
 ## License
 
-[MIT](LICENSE). Use of the hosted service is subject to the [Terms of Service](docs/terms-of-service.md); see also the [Privacy Policy](docs/privacy-policy.md).
+[MIT](LICENSE). Use of the hosted service is subject to the [Terms of Service](docs/terms-of-service.md); see also FAO's [Data Protection and Privacy Notice](https://www.fao.org/contact-us/data-protection-and-privacy/en/).
 
 ---
 

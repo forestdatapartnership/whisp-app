@@ -19,7 +19,7 @@ Una geometría puede seguir siendo un dato personal según el contexto, por ejem
 
 | Dato | Dónde | Durante cuánto tiempo |
 |---|---|---|
-| Geometrías enviadas y resultados de los análisis | Archivos temporales en el servidor | Se eliminan automáticamente en un plazo de 15 minutos tras completarse el análisis; las geometrías de los análisis que terminan sin resultado se eliminan transcurridas 24 horas |
+| Geometrías enviadas y resultados de los análisis | Archivos temporales en el servidor | Se eliminan automáticamente en un plazo de 20 minutos tras completarse el análisis, y las exportaciones CSV en un plazo de 20 minutos tras crearse; las geometrías de los análisis que terminan sin resultado se eliminan transcurridas 24 horas |
 | Datos descargados para el procesamiento local | Archivos temporales en el proceso de trabajo local | Se eliminan al terminar el análisis |
 | Registros de trabajos de análisis: identificadores de usuario y de clave de API, dirección IP, agente (`ui` o `api`), punto de conexión, opciones de análisis, número de parcelas, superficies y número de vértices, estado, mensajes de error, marcas de tiempo | Base de datos (`analysis_jobs`) | Se conservan para el funcionamiento del servicio; las direcciones IP se anonimizan a los 90 días |
 | Credenciales de Earth Engine que envíe | Cola de tareas | Solo mientras el análisis espera o se ejecuta; nunca se guardan con los datos de entrada ni con los registros de trabajos |

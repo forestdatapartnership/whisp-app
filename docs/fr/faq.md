@@ -127,9 +127,9 @@ Actuellement, la seule façon d'exécuter une analyse Whisp modifiée passe par 
 
 ### Mes données sont-elles en sécurité ?
 
-Oui. Whisp utilise l'authentification unique (SSO) de la FAO, de sorte que Whisp ne manipule jamais votre mot de passe SSO. Les jetons JWT sont stockés dans des cookies HttpOnly, Secure et SameSite=Strict, l'API applique une limitation du débit, et aucun cookie de suivi ou publicitaire n'est utilisé.
+Oui. Whisp utilise l'authentification unique (SSO) de la FAO, de sorte que Whisp ne stocke jamais votre mot de passe SSO. Les jetons JWT sont stockés dans des cookies HttpOnly, Secure et SameSite=Strict, l'API applique une limitation du débit, et aucun cookie de suivi ou publicitaire n'est utilisé.
 
-Les géométries sont stockées temporairement sur le système de fichiers du serveur pendant la durée de l'analyse, mais ne sont pas conservées de façon permanente. Les fichiers temporaires sont supprimés automatiquement, comme le décrit la [politique de confidentialité](./legal/privacy-policy), et chaque requête est associée à un identifiant aléatoire (UUID), sans information permettant d'identifier l'utilisateur. Google Earth Engine (GEE) ne reçoit que les coordonnées des géométries et les paramètres techniques (p. ex. nationalCodes, unitType), jamais les identifiants d'utilisateur, les adresses e-mail, les adresses IP ni les clés d'API. GEE agit uniquement comme moteur de calcul et ne stocke aucune donnée personnelle des utilisateurs de WHISP. L'analyse géospatiale s'exécute entièrement côté serveur, et l'interface ne communique pas directement avec Google Earth Engine (GEE). Pour en savoir plus, consultez [Séparation des données GEE](./legal/gee-data-separation).
+Les géométries sont stockées temporairement sur le système de fichiers du serveur, mais ne sont pas conservées de façon permanente. Les fichiers temporaires sont supprimés automatiquement, conformément à l'[Avis relatif à la protection et à la confidentialité des données](https://www.fao.org/contact-us/data-protection-and-privacy/fr/) de la FAO, et sont nommés par un identifiant aléatoire (UUID). Google Earth Engine (GEE) ne reçoit que les coordonnées des géométries et les paramètres techniques (p. ex. nationalCodes, unitType), jamais les identifiants d'utilisateur, les adresses e-mail, les adresses IP ni les clés d'API. GEE agit uniquement comme moteur de calcul et ne stocke aucune donnée personnelle des utilisateurs de WHISP. L'analyse géospatiale s'exécute entièrement côté serveur, et l'interface ne communique pas directement avec Google Earth Engine (GEE). Votre navigateur charge les fonds de carte directement depuis Google, CARTO et OpenStreetMap, qui reçoivent votre adresse IP et la zone de la carte que vous consultez. Pour en savoir plus, consultez [Séparation des données GEE](./legal/gee-data-separation).
 
 ### Mes appels à l'API sont-ils enregistrés d'une manière ou d'une autre ?
 
@@ -140,10 +140,10 @@ Oui, mais seules des métadonnées opérationnelles sont enregistrées. Chaque r
 - L'adresse IP
 - La version de l'API et le point de terminaison
 - Les options d'analyse
-- Le nombre d'entités et le statut du traitement
+- Le nombre d'entités, les superficies et le nombre de sommets, le statut du traitement et les messages d'erreur
 - Les horodatages
 
-Vos géométries ne sont pas enregistrées dans la base de données. Les adresses IP sont automatiquement anonymisées (effacées) après une période de conservation configurable, comme le décrit la [politique de confidentialité](./legal/privacy-policy). Les journaux de l'application n'enregistrent que les requêtes en échec (adresse IP, méthode, chemin et code de statut), à des fins de débogage et de sécurité, et sont conservés pendant une durée limitée.
+Vos géométries ne sont pas enregistrées dans la base de données. Les adresses IP sont automatiquement anonymisées (effacées) après une période de conservation configurable, conformément à l'[Avis relatif à la protection et à la confidentialité des données](https://www.fao.org/contact-us/data-protection-and-privacy/fr/) de la FAO. Les journaux de l'application enregistrent les requêtes en échec (adresse IP, méthode, chemin et code de statut) et chaque analyse avec les identifiants de la tâche, du compte et de la clé d'API, à des fins de débogage et de sécurité, et sont conservés pendant une durée limitée.
 
 ## Résultats, jeux de données et évaluation des risques
 

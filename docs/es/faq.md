@@ -127,9 +127,9 @@ Actualmente, la única forma de ejecutar un análisis de Whisp modificado es a t
 
 ### ¿Están seguros mis datos?
 
-Sí. Whisp usa el inicio de sesión único (SSO) de la FAO, de modo que Whisp nunca maneja su contraseña de SSO. Los tokens JWT se guardan en cookies HttpOnly, Secure y SameSite=Strict, la API aplica límites de solicitudes y no se usan cookies de seguimiento ni de publicidad.
+Sí. Whisp usa el inicio de sesión único (SSO) de la FAO, de modo que Whisp nunca almacena su contraseña de SSO. Los tokens JWT se guardan en cookies HttpOnly, Secure y SameSite=Strict, la API aplica límites de solicitudes y no se usan cookies de seguimiento ni de publicidad.
 
-Las geometrías se guardan temporalmente en el sistema de archivos del servidor mientras dura el análisis, pero no se conservan de forma permanente. Los archivos temporales se eliminan automáticamente, como se describe en la [política de privacidad](./legal/privacy-policy), y cada solicitud se asocia a un identificador aleatorio (UUID), sin información que identifique al usuario. A Google Earth Engine (GEE) solo se envían las coordenadas de las geometrías y parámetros técnicos (p. ej., nationalCodes, unitType), nunca identificadores de usuario, correos electrónicos, direcciones IP ni claves de API. GEE actúa únicamente como motor de cálculo y no almacena ningún dato personal de los usuarios de WHISP. El análisis geoespacial se ejecuta íntegramente en el servidor, y la interfaz no se comunica directamente con Google Earth Engine (GEE). Para más información, consulte [Separación de datos de GEE](./legal/gee-data-separation).
+Las geometrías se guardan temporalmente en el sistema de archivos del servidor, pero no se conservan de forma permanente. Los archivos temporales se eliminan automáticamente, conforme al [Aviso de protección de datos y privacidad](https://www.fao.org/contact-us/data-protection-and-privacy/es/) de la FAO, y se nombran con un identificador aleatorio (UUID). A Google Earth Engine (GEE) solo se envían las coordenadas de las geometrías y parámetros técnicos (p. ej., nationalCodes, unitType), nunca identificadores de usuario, correos electrónicos, direcciones IP ni claves de API. GEE actúa únicamente como motor de cálculo y no almacena ningún dato personal de los usuarios de WHISP. El análisis geoespacial se ejecuta íntegramente en el servidor, y la interfaz no se comunica directamente con Google Earth Engine (GEE). Su navegador carga los fondos de mapa directamente desde Google, CARTO y OpenStreetMap, que reciben su dirección IP y la zona del mapa que consulta. Para más información, consulte [Separación de datos de GEE](./legal/gee-data-separation).
 
 ### ¿Se registran de algún modo mis llamadas a la API?
 
@@ -140,10 +140,10 @@ Sí, pero solo se registran metadatos operativos. Cada solicitud crea un registr
 - Dirección IP
 - Versión de la API y punto de conexión
 - Opciones de análisis
-- Número de entidades y estado del procesamiento
+- Número de entidades, superficies y número de vértices, estado del procesamiento y mensajes de error
 - Marcas de tiempo
 
-Sus geometrías no se registran en la base de datos. Las direcciones IP se anonimizan automáticamente (se borran) tras un periodo de conservación configurable, como se describe en la [política de privacidad](./legal/privacy-policy). Los registros de la aplicación solo guardan las solicitudes fallidas (dirección IP, método, ruta y código de estado), con fines de depuración y seguridad, y se conservan durante un periodo limitado.
+Sus geometrías no se registran en la base de datos. Las direcciones IP se anonimizan automáticamente (se borran) tras un periodo de conservación configurable, conforme al [Aviso de protección de datos y privacidad](https://www.fao.org/contact-us/data-protection-and-privacy/es/) de la FAO. Los registros de la aplicación guardan las solicitudes fallidas (dirección IP, método, ruta y código de estado) y cada análisis con los identificadores del trabajo, de la cuenta y de la clave de API, con fines de depuración y seguridad, y se conservan durante un periodo limitado.
 
 ## Resultados, conjuntos de datos y evaluación de riesgos
 

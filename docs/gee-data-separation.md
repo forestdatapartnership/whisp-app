@@ -17,7 +17,7 @@ A geometry can still be personal data in context, for example a farm boundary li
 
 | Data | Where | How long |
 |---|---|---|
-| Submitted geometries and analysis results | Temporary files on the server | Deleted automatically within 15 minutes after the analysis completes; geometries of analyses that end without a result are deleted after 24 hours |
+| Submitted geometries and analysis results | Temporary files on the server | Deleted automatically within 20 minutes after the analysis completes, and CSV exports within 20 minutes after they are created; geometries of analyses that end without a result are deleted after 24 hours |
 | Data downloaded for local processing | Temporary files on the local worker | Deleted when the analysis ends |
 | Analysis job records: user and API key IDs, IP address, agent (`ui` or `api`), endpoint, analysis options, plot counts, areas and vertex counts, status, error messages, timestamps | Database (`analysis_jobs`) | Kept to run the service; IP addresses are anonymised after 90 days |
 | Earth Engine credentials you send | Task queue | Only while the analysis waits or runs; never saved with inputs or job records |

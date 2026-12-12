@@ -127,9 +127,9 @@ Currently the only way to run a modified Whisp analysis is via the notebook path
 
 ### Is my data safe?
 
-Yes. Whisp uses FAO single sign-on, so Whisp never handles your SSO password. JWT tokens are stored in HttpOnly, Secure and SameSite=Strict cookies, the API applies rate limiting, and no tracking or advertising cookies are used.
+Yes. Whisp uses FAO single sign-on, so Whisp never stores your SSO password. JWT tokens are stored in HttpOnly, Secure and SameSite=Strict cookies, the API applies rate limiting, and no tracking or advertising cookies are used.
 
-Geometries are stored temporarily on the server filesystem for the duration of the analysis, but are not permanently saved. Temporary files are automatically deleted, as described in the [privacy policy](./legal/privacy-policy), and each request is associated with a random identifier (UUID), with no user-identifiable information. Only geometry coordinates and technical parameters (e.g. nationalCodes, unitType) are sent to Google Earth Engine (GEE) — never user IDs, emails, IPs, or API keys. GEE acts purely as a computation engine and does not store any WHISP user personal data. The geospatial analysis runs entirely server-side, and the frontend does not communicate directly with Google Earth Engine (GEE). For further information, please review [GEE Data Separation](./legal/gee-data-separation).
+Geometries are stored temporarily on the server filesystem, but are not permanently saved. Temporary files are automatically deleted, in line with FAO's [Data Protection and Privacy Notice](https://www.fao.org/contact-us/data-protection-and-privacy/en/), and are named by a random identifier (UUID). Only geometry coordinates and technical parameters (e.g. nationalCodes, unitType) are sent to Google Earth Engine (GEE) — never user IDs, emails, IPs, or API keys. GEE acts purely as a computation engine and does not store any WHISP user personal data. The geospatial analysis runs entirely server-side, and the frontend does not communicate directly with Google Earth Engine (GEE). Map backgrounds are loaded by your browser directly from Google, CARTO and OpenStreetMap, which receive your IP address and the map area you view. For further information, please review [GEE Data Separation](./legal/gee-data-separation).
 
 ### Are my request calls in the API logged in any way?
 
@@ -140,10 +140,10 @@ Yes, but only operational metadata is recorded. Each request creates a job recor
 - IP address
 - API version and endpoint
 - Analysis options
-- Feature count and processing status
+- Feature count, areas and vertex counts, processing status and error messages
 - Timestamps
 
-Your geometries are not logged in the database. IP addresses are automatically anonymised (nullified) after a configurable retention period, as described in the [privacy policy](./legal/privacy-policy). Application logs record only failed requests (IP address, method, path and status code), for debugging and security, and are kept for a limited period.
+Your geometries are not logged in the database. IP addresses are automatically anonymised (nullified) after a configurable retention period, in line with FAO's [Data Protection and Privacy Notice](https://www.fao.org/contact-us/data-protection-and-privacy/en/). Application logs record failed requests (IP address, method, path and status code) and each analysis with its job, account and API key IDs, for debugging and security, and are kept for a limited period.
 
 ## Results, Datasets & Risk Assessment
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { ChevronDown } from "lucide-react";
 import { Link, linkVariants } from "@/components/ui/link";
 import { VersionLink } from "@/components/layout/version-link";
@@ -61,8 +61,13 @@ function FooterDropdown({ label, items }: {
 
 const Sep = () => <span className="px-2 text-xs text-text-dim select-none">·</span>;
 
+// FAO publishes this notice in English, Spanish and French only.
+const faoPrivacyNoticeUrl = (locale: string) =>
+  `https://www.fao.org/contact-us/data-protection-and-privacy/${["es", "fr"].includes(locale) ? locale : "en"}/`;
+
 export function Footer() {
   const t = useTranslations("Footer");
+  const locale = useLocale();
   const { config } = useConfig();
   const [feedbackOpen, setFeedbackOpen] = useState(false);
 
@@ -81,7 +86,7 @@ export function Footer() {
     { href: "https://github.com/forestdatapartnership/whisp/blob/main/layers_description.md", label: t("layerDescriptions"), target: "_blank" },
   ];
   const legalLinks = [
-    { href: "/legal/privacy-policy", label: t("privacyPolicy") },
+    { href: faoPrivacyNoticeUrl(locale), label: t("privacyPolicy"), target: "_blank" },
     { href: "/legal/terms-of-service", label: t("termsOfUse") },
     { href: "/legal/gee-data-separation", label: t("geeDataSeparation") },
   ];
