@@ -2,10 +2,6 @@
 
 ## Getting Started
 
-### Where can I find a demo?
-
-A short demo video is available on YouTube: [Open Foris Whisp - Demo](https://youtu.be/S_FGZk9ovrc)
-
 ### Is Whisp free to use, and do I need a formal agreement with the FAO?
 
 Yes. Whisp is free and open-source, including the Whisp App/API and the QGIS plugin. Whisp is released under the [MIT License](./legal/license), which allows commercial use. Use of the API is governed by our [Terms of Service](./legal/terms-of-service). Credit is appreciated but not currently required by the license; this may change in the future.
@@ -249,10 +245,6 @@ Please feel free to get in touch with us directly via the [contact form](https:/
 - [Whisp API](https://github.com/forestdatapartnership/whisp-app)
 - [Whisp library](https://github.com/forestdatapartnership/whisp)
 - [Whisp QGIS Plugin](https://github.com/forestdatapartnership/whisp-plugin)
-
-**Manuals & Guides**
-
-- [Whisp Demo: 28th INA Lunchbreak 2024](https://www.nachhaltige-agrarlieferketten.org/en/events/ina-lunchbreak-on-supply-chain-due-diligence-act-part-28)
 
 **Materials & Resources**
 

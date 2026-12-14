@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeSlug from 'rehype-slug';
@@ -10,13 +11,7 @@ function fetchDoc(...segments: string[]) {
   return fetch(`${RAW_BASE_URL}/${segments.filter(Boolean).join('/')}`, { next: { revalidate: 300 } });
 }
 
-export async function MarkdownPage({
-  fileName,
-  baseDir = 'docs',
-}: {
-  fileName: string;
-  baseDir?: string;
-}) {
+export async function loadDoc(fileName: string, baseDir = 'docs') {
   let response = await fetchDoc(baseDir, await getLocale(), fileName);
   if (response.status === 404) {
     response = await fetchDoc(baseDir, fileName);
@@ -24,8 +19,18 @@ export async function MarkdownPage({
   if (!response.ok) {
     throw new Error(`Failed to load ${fileName}: ${response.status}`);
   }
-  const content = await response.text();
+  return response.text();
+}
 
+export function Markdown({ children }: { children: string }) {
+  return (
+    <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSlug]}>
+      {children}
+    </ReactMarkdown>
+  );
+}
+
+export function MarkdownArticle({ children }: { children: ReactNode }) {
   return (
     <CenteredShell className="items-start py-10">
       <style>{`[data-markdown] [id] { scroll-margin-top: 4rem; }`}</style>
@@ -39,10 +44,22 @@ export async function MarkdownPage({
           'dark:prose-invert',
         ].join(' ')}
       >
-        <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSlug]}>
-          {content}
-        </ReactMarkdown>
+        {children}
       </article>
     </CenteredShell>
+  );
+}
+
+export async function MarkdownPage({
+  fileName,
+  baseDir,
+}: {
+  fileName: string;
+  baseDir?: string;
+}) {
+  return (
+    <MarkdownArticle>
+      <Markdown>{await loadDoc(fileName, baseDir)}</Markdown>
+    </MarkdownArticle>
   );
 }
