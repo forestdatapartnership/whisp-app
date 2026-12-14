@@ -7,7 +7,8 @@ name: Forum Watch
 
 on:
   schedule:
-    - cron: '0 * * * *'
+    # Off the top of the hour, where GitHub drops scheduled runs under load.
+    - cron: '23 * * * *'
   workflow_dispatch:
     inputs:
       max_age_days:
