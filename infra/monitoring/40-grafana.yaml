@@ -321,7 +321,8 @@ data:
             type: email
             settings:
               addresses: '$GRAFANA_ALERT_EMAILS'
-              subject: '{{ if eq .CommonLabels.severity "critical" }}[CRITICAL] {{ end }}{{ template "default.title" . }}'  policies.yaml: |
+              subject: '{{ if eq .CommonLabels.severity "critical" }}[CRITICAL] {{ end }}{{ template "default.title" . }}'
+  policies.yaml: |
     apiVersion: 1
     policies:
       - orgId: 1
