@@ -577,6 +577,9 @@ spec:
               optional: true
         - name: GF_SMTP_FROM_NAME
           value: "Whisp Grafana"
+        # Plain text drops the logo and layout, so Teams shows just the alert message.
+        - name: GF_EMAILS_CONTENT_TYPES
+          value: "text/plain"
         ports:
         - name: web
           containerPort: 3000
