@@ -319,15 +319,18 @@ data:
         receivers:
           - uid: email-default
             type: email
+            disableResolveMessage: true
             settings:
               addresses: '$GRAFANA_ALERT_EMAILS'
-              subject: '{{ if eq .CommonLabels.severity "critical" }}[CRITICAL] {{ end }}{{ template "default.title" . }}'
+              subject: '{{ if eq .CommonLabels.severity "critical" }}[CRITICAL] {{ end }}{{ .CommonAnnotations.summary }}'
+              message: '{{ .CommonAnnotations.summary }}'
   policies.yaml: |
     apiVersion: 1
     policies:
       - orgId: 1
         receiver: email
-        group_by: ['alertname']
+        # One notification per alert, so the subject can carry its summary.
+        group_by: ['...']
         group_wait: 30s
         group_interval: 5m
         repeat_interval: 4h
@@ -470,7 +473,7 @@ data:
             labels:
               severity: warning
             annotations:
-              summary: 'Errors logged by {{ $labels.app }} in production (last 5m)'
+              summary: '{{ $labels.app }}: {{ $labels.message }}'
             data:
               - refId: A
                 relativeTimeRange:
@@ -481,7 +484,8 @@ data:
                   refId: A
                   editorMode: code
                   queryType: instant
-                  expr: 'sum by (app) (count_over_time({namespace="whisp-production", level=~"ERROR|CRITICAL"} [5m]))'
+                  # Ids and numbers become #, so each kind of error is one alert.
+                  expr: 'sum by (app, message) (count_over_time({namespace="whisp-production", level=~"ERROR|CRITICAL"} | json message="message" | label_format message=`{{ regexReplaceAll "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}|[0-9]+" .message "#" | trunc 200 }}` [5m]))'
               - refId: C
                 datasourceUid: __expr__
                 model:
