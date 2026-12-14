@@ -320,8 +320,8 @@ data:
           - uid: email-default
             type: email
             settings:
-              addresses: radu.urdea@fao.org
-  policies.yaml: |
+              addresses: '$GRAFANA_ALERT_EMAILS'
+              subject: '{{ if eq .CommonLabels.severity "critical" }}[CRITICAL] {{ end }}{{ template "default.title" . }}'  policies.yaml: |
     apiVersion: 1
     policies:
       - orgId: 1
@@ -330,6 +330,12 @@ data:
         group_wait: 30s
         group_interval: 5m
         repeat_interval: 4h
+        routes:
+          - receiver: email
+            object_matchers:
+              - ['severity', '=', 'warning']
+            group_interval: 24h
+            repeat_interval: 24h
   rules.yaml: |
     apiVersion: 1
     groups:
@@ -463,7 +469,7 @@ data:
             labels:
               severity: warning
             annotations:
-              summary: 'Errors detected in application logs (last 5m): [{{ $labels.namespace }}/{{ $labels.pod }}] {{ $labels.name }}: {{ $labels.message }}'
+              summary: 'Errors logged by {{ $labels.app }} in production (last 5m)'
             data:
               - refId: A
                 relativeTimeRange:
@@ -474,7 +480,7 @@ data:
                   refId: A
                   editorMode: code
                   queryType: instant
-                  expr: 'sum by (namespace, pod, name, message) (count_over_time({level=~"ERROR|CRITICAL"} | json [5m]))'
+                  expr: 'sum by (app) (count_over_time({namespace="whisp-production", level=~"ERROR|CRITICAL"} [5m]))'
               - refId: C
                 datasourceUid: __expr__
                 model:
