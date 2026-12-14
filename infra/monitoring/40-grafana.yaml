@@ -323,9 +323,18 @@ data:
             settings:
               addresses: '$GRAFANA_ALERT_EMAILS'
               subject: '{{ if eq .CommonLabels.severity "critical" }}[CRITICAL] {{ end }}{{ .CommonAnnotations.summary }}'
-              message: '{{ .CommonAnnotations.summary }}'
+              message: |-
+                {{ .CommonAnnotations.summary }}
+                {{ .CommonAnnotations.description }}
   policies.yaml: |
     apiVersion: 1
+    muteTimes:
+      - orgId: 1
+        name: before-daily-report
+        time_intervals:
+          - times:
+              - start_time: '00:00'
+                end_time: '23:50'
     policies:
       - orgId: 1
         receiver: email
@@ -335,6 +344,12 @@ data:
         group_interval: 5m
         repeat_interval: 4h
         routes:
+          - receiver: email
+            object_matchers:
+              - ['alertname', '=', 'Daily report']
+            mute_time_intervals: ['before-daily-report']
+            group_interval: 5m
+            repeat_interval: 1h
           - receiver: email
             object_matchers:
               - ['severity', '=', 'warning']
@@ -504,6 +519,125 @@ data:
                         type: and
                       query:
                         params: [C]
+                      reducer:
+                        type: last
+                        params: []
+      - orgId: 1
+        name: reports
+        folder: Monitoring
+        interval: 5m
+        rules:
+          # Always firing; the before-daily-report mute timing lets it out once a day.
+          - uid: daily-report
+            title: Daily report
+            condition: Z
+            for: 0m
+            noDataState: Alerting
+            annotations:
+              summary: 'Daily report: {{ printf "%.0f" $values.A.Value }} analyses succeeded, {{ printf "%.0f" $values.B.Value }} failed ({{ printf "%.0f" $values.H.Value }}%)'
+              description: |-
+                Average run time: {{ printf "%.1f" $values.C.Value }} s
+                Node CPU: average {{ printf "%.0f" $values.D.Value }}%, peak {{ printf "%.0f" $values.E.Value }}%
+                Node memory: average {{ printf "%.0f" $values.F.Value }}%, peak {{ printf "%.0f" $values.G.Value }}%
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: A
+                  instant: true
+                  range: false
+                  expr: 'sum(increase(celery_task_succeeded_total{namespace="whisp-production"}[24h]))'
+              - refId: B
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: B
+                  instant: true
+                  range: false
+                  expr: 'sum(increase(celery_task_failed_total{namespace="whisp-production"}[24h]))'
+              - refId: H
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: H
+                  instant: true
+                  range: false
+                  expr: '100 * sum(increase(celery_task_failed_total{namespace="whisp-production"}[24h])) / (sum(increase(celery_task_succeeded_total{namespace="whisp-production"}[24h])) + sum(increase(celery_task_failed_total{namespace="whisp-production"}[24h])))'
+              - refId: C
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: C
+                  instant: true
+                  range: false
+                  expr: 'sum(increase(celery_task_runtime_sum{namespace="whisp-production"}[24h])) / sum(increase(celery_task_runtime_count{namespace="whisp-production"}[24h]))'
+              - refId: D
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: D
+                  instant: true
+                  range: false
+                  expr: 'avg_over_time((100 * (1 - avg(rate(node_cpu_seconds_total{mode="idle"}[5m]))))[24h:5m])'
+              - refId: E
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: E
+                  instant: true
+                  range: false
+                  expr: 'max_over_time((100 * (1 - avg(rate(node_cpu_seconds_total{mode="idle"}[5m]))))[24h:5m])'
+              - refId: F
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: F
+                  instant: true
+                  range: false
+                  expr: 'avg_over_time((100 * (1 - sum(node_memory_MemAvailable_bytes) / sum(node_memory_MemTotal_bytes)))[24h:5m])'
+              - refId: G
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: G
+                  instant: true
+                  range: false
+                  expr: 'max_over_time((100 * (1 - sum(node_memory_MemAvailable_bytes) / sum(node_memory_MemTotal_bytes)))[24h:5m])'
+              - refId: Z
+                datasourceUid: __expr__
+                model:
+                  refId: Z
+                  type: threshold
+                  expression: A
+                  datasource:
+                    type: __expr__
+                    uid: __expr__
+                  conditions:
+                    - type: query
+                      evaluator:
+                        type: gt
+                        params: [-1]
+                      operator:
+                        type: and
+                      query:
+                        params: [Z]
                       reducer:
                         type: last
                         params: []
