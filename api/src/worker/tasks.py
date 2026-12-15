@@ -52,6 +52,10 @@ class _ProgressHandler(logging.Handler):
 
     def emit(self, record: logging.LogRecord):
         message = record.getMessage().strip()
+        if record.levelno >= logging.WARNING:
+            # Logged as a warning so the library's errors explain a failed analysis without each raising an error alert.
+            # The token is passed explicitly: download threads don't inherit the task's log context.
+            logger.warning("whisp %s: %s", record.levelname, message, exc_info=record.exc_info, extra={"token": self.token})
         if message.startswith(_SKIP_MESSAGE_PREFIX) or _SKIP_MESSAGE_CONTAINS in message:
             return
 

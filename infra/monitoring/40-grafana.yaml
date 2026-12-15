@@ -323,9 +323,8 @@ data:
             settings:
               addresses: '$GRAFANA_ALERT_EMAILS'
               subject: '{{ if eq .CommonLabels.severity "critical" }}[CRITICAL] {{ end }}{{ .CommonAnnotations.summary }}'
-              message: |-
-                {{ .CommonAnnotations.summary }}
-                {{ .CommonAnnotations.description }}
+              # Single-parameter link: plain-text emails escape &, which would break a longer one.
+              message: '{{ with .CommonAnnotations.description }}{{ . }}{{ else }}Logs: https://whisp.openforis.org/monitoring/explore?left=%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22expr%22%3A%22%7Bnamespace%3D%5C%22whisp-production%5C%22%2C%20level%3D~%5C%22WARNING%7CERROR%7CCRITICAL%5C%22%7D%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22{{ ((index .Alerts 0).StartsAt.Add -900000000000).UnixMilli }}%22%2C%22to%22%3A%22{{ ((index .Alerts 0).StartsAt.Add 60000000000).UnixMilli }}%22%7D%7D{{ end }}'
   policies.yaml: |
     apiVersion: 1
     muteTimes:
@@ -344,17 +343,12 @@ data:
         group_interval: 5m
         repeat_interval: 4h
         routes:
-          - receiver: email
-            object_matchers:
+          - object_matchers:
               - ['alertname', '=', 'Daily report']
             mute_time_intervals: ['before-daily-report']
-            group_interval: 5m
-            repeat_interval: 1h
-          - receiver: email
-            object_matchers:
+          - object_matchers:
               - ['severity', '=', 'warning']
             group_interval: 24h
-            repeat_interval: 24h
   rules.yaml: |
     apiVersion: 1
     groups:
@@ -367,6 +361,7 @@ data:
             title: Node CPU above 90%
             condition: C
             for: 5m
+            execErrState: OK
             labels:
               severity: critical
             annotations:
@@ -423,6 +418,7 @@ data:
             title: Node memory above 90%
             condition: C
             for: 5m
+            execErrState: OK
             labels:
               severity: critical
             annotations:
@@ -484,11 +480,12 @@ data:
             title: Errors logged
             condition: C
             for: 0m
+            execErrState: OK
             noDataState: OK
             labels:
               severity: warning
             annotations:
-              summary: '{{ $labels.app }}: {{ $labels.message }}'
+              summary: '{{ $labels.message }} ({{ $labels.app }})'
             data:
               - refId: A
                 relativeTimeRange:
@@ -499,8 +496,8 @@ data:
                   refId: A
                   editorMode: code
                   queryType: instant
-                  # Ids and numbers become #, so each kind of error is one alert.
-                  expr: 'sum by (app, message) (count_over_time({namespace="whisp-production", level=~"ERROR|CRITICAL"} | json message="message" | label_format message=`{{ regexReplaceAll "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}|[0-9]+" .message "#" | trunc 200 }}` [5m]))'
+                  # Celery's "Task … raised unexpected: " prefix is dropped and ids and numbers become #, so each kind of error is one alert.
+                  expr: 'sum by (app, message) (count_over_time({namespace="whisp-production", level=~"ERROR|CRITICAL"} | json message="message" | label_format message=`{{ regexReplaceAll "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}|[A-Z0-9]{16,}|[0-9]+" (regexReplaceAll "^Task [^ ]+ raised unexpected: " .message "") "#" | trunc 200 }}` [5m]))'
               - refId: C
                 datasourceUid: __expr__
                 model:
@@ -532,6 +529,7 @@ data:
             title: Daily report
             condition: Z
             for: 0m
+            execErrState: OK
             noDataState: Alerting
             annotations:
               summary: 'Daily report: {{ printf "%.0f" $values.A.Value }} analyses succeeded, {{ printf "%.0f" $values.B.Value }} failed ({{ printf "%.0f" $values.H.Value }}%)'
@@ -548,7 +546,6 @@ data:
                 model:
                   refId: A
                   instant: true
-                  range: false
                   expr: 'sum(increase(celery_task_succeeded_total{namespace="whisp-production"}[24h]))'
               - refId: B
                 relativeTimeRange:
@@ -558,7 +555,6 @@ data:
                 model:
                   refId: B
                   instant: true
-                  range: false
                   expr: 'sum(increase(celery_task_failed_total{namespace="whisp-production"}[24h]))'
               - refId: H
                 relativeTimeRange:
@@ -568,7 +564,6 @@ data:
                 model:
                   refId: H
                   instant: true
-                  range: false
                   expr: '100 * sum(increase(celery_task_failed_total{namespace="whisp-production"}[24h])) / (sum(increase(celery_task_succeeded_total{namespace="whisp-production"}[24h])) + sum(increase(celery_task_failed_total{namespace="whisp-production"}[24h])))'
               - refId: C
                 relativeTimeRange:
@@ -578,7 +573,6 @@ data:
                 model:
                   refId: C
                   instant: true
-                  range: false
                   expr: 'sum(increase(celery_task_runtime_sum{namespace="whisp-production"}[24h])) / sum(increase(celery_task_runtime_count{namespace="whisp-production"}[24h]))'
               - refId: D
                 relativeTimeRange:
@@ -588,7 +582,6 @@ data:
                 model:
                   refId: D
                   instant: true
-                  range: false
                   expr: 'avg_over_time((100 * (1 - avg(rate(node_cpu_seconds_total{mode="idle"}[5m]))))[24h:5m])'
               - refId: E
                 relativeTimeRange:
@@ -598,7 +591,6 @@ data:
                 model:
                   refId: E
                   instant: true
-                  range: false
                   expr: 'max_over_time((100 * (1 - avg(rate(node_cpu_seconds_total{mode="idle"}[5m]))))[24h:5m])'
               - refId: F
                 relativeTimeRange:
@@ -608,7 +600,6 @@ data:
                 model:
                   refId: F
                   instant: true
-                  range: false
                   expr: 'avg_over_time((100 * (1 - sum(node_memory_MemAvailable_bytes) / sum(node_memory_MemTotal_bytes)))[24h:5m])'
               - refId: G
                 relativeTimeRange:
@@ -618,7 +609,6 @@ data:
                 model:
                   refId: G
                   instant: true
-                  range: false
                   expr: 'max_over_time((100 * (1 - sum(node_memory_MemAvailable_bytes) / sum(node_memory_MemTotal_bytes)))[24h:5m])'
               - refId: Z
                 datasourceUid: __expr__
@@ -638,6 +628,96 @@ data:
                         type: and
                       query:
                         params: [Z]
+                      reducer:
+                        type: last
+                        params: []
+      - orgId: 1
+        name: outages
+        folder: Monitoring
+        interval: 1m
+        rules:
+          - uid: analyses-failing
+            title: Analyses failing
+            condition: C
+            for: 0m
+            execErrState: OK
+            noDataState: OK
+            labels:
+              severity: critical
+            annotations:
+              summary: 'Analyses failing: none succeeded and {{ printf "%.0f" $values.A.Value }} failed in the last hour'
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: A
+                  instant: true
+                  # Caller analyses use the caller's own credentials, not ours. "or vector(0)": the success counter
+                  # only exists after the first success since the exporter started.
+                  expr: 'sum(increase(celery_task_failed_total{namespace="whisp-production", name!="src.worker.tasks.run_caller_analysis"}[1h])) >= 5 and on() (sum(increase(celery_task_succeeded_total{namespace="whisp-production", name!="src.worker.tasks.run_caller_analysis"}[1h])) or vector(0)) < 1'
+              - refId: C
+                datasourceUid: __expr__
+                model:
+                  refId: C
+                  type: threshold
+                  expression: A
+                  datasource:
+                    type: __expr__
+                    uid: __expr__
+                  conditions:
+                    - type: query
+                      evaluator:
+                        type: gt
+                        params: [0]
+                      operator:
+                        type: and
+                      query:
+                        params: [C]
+                      reducer:
+                        type: last
+                        params: []
+          # A worker whose setup failed keeps running and fails every analysis, so its first setup error is an outage.
+          - uid: earth-engine-setup-failed
+            title: Earth Engine setup failed
+            condition: C
+            for: 0m
+            execErrState: OK
+            noDataState: OK
+            labels:
+              severity: critical
+            annotations:
+              summary: 'Earth Engine setup failed on {{ $labels.app }}: {{ $labels.cause }}. Restart it once fixed.'
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 300
+                  to: 0
+                datasourceUid: loki
+                model:
+                  refId: A
+                  queryType: instant
+                  expr: 'sum by (app, cause) (count_over_time({namespace="whisp-production"} |= "_init_worker" |= "raised" | json message="message" | label_format cause=`{{ regexReplaceAll "^.*raised: " .message "" | trunc 200 }}` [5m]))'
+              - refId: C
+                datasourceUid: __expr__
+                model:
+                  refId: C
+                  type: threshold
+                  expression: A
+                  datasource:
+                    type: __expr__
+                    uid: __expr__
+                  conditions:
+                    - type: query
+                      evaluator:
+                        type: gt
+                        params: [0]
+                      operator:
+                        type: and
+                      query:
+                        params: [C]
                       reducer:
                         type: last
                         params: []
