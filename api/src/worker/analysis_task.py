@@ -11,11 +11,19 @@ from src.db.pool import run_sync
 from src.redis import get_sync, publish_sync
 from src.job_progress import JobProgress, timestamped
 from src.submit.schemas import AnalysisTaskContext
+from src.worker.earth_engine_init import CallerEarthEngineError
 
 logger = logging.getLogger(__name__)
 
 
+class AnalysisFailed(Exception):
+    """One analysis failed on its input or in Earth Engine; the app itself still works."""
+
+
 class AnalysisTask(Task):
+    # Celery logs these as expected, at INFO; only breakages of the app are logged as errors, which raise alerts
+    throws = (AnalysisFailed, CallerEarthEngineError)
+
     @classmethod
     def task_id_for(cls, token: str) -> str:
         return f"analysis-{token}"
@@ -87,6 +95,8 @@ class AnalysisTask(Task):
         else:
             self._outcome = SystemCode.ANALYSIS_ERROR
             self._error_message = str(exc)
+            if isinstance(exc, self.throws):
+                logger.warning("analysis failed: %s", exc, exc_info=exc.__cause__ or exc)
 
         super().on_failure(exc, task_id, args, kwargs, einfo)
 

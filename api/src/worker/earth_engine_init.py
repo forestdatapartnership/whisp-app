@@ -1,3 +1,4 @@
+import re
 from contextlib import contextmanager
 from typing import Iterator
 
@@ -6,10 +7,15 @@ from src.schemas import EarthEngineInput
 
 EE_STANDARD_URL = "https://earthengine.googleapis.com"
 EE_HIGH_VOLUME_URL = "https://earthengine-highvolume.googleapis.com"
+_ACCESS_ERROR_RE = re.compile(r"not initialized|denied|invalid_grant|credentials|unauthorized|required permission|has not been used|access or connection problem", re.IGNORECASE)
 
 
 class CallerEarthEngineError(Exception):
     pass
+
+
+def is_access_error(exc: Exception) -> bool:
+    return bool(_ACCESS_ERROR_RE.search(str(exc)))
 
 
 def earth_engine_api_url(async_mode: bool) -> str:

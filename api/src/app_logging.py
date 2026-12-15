@@ -57,6 +57,12 @@ class DropSuccessfulAccessLogFilter(logging.Filter):
         return int(match.group(1)) >= 400
 
 
+# The API's exception handler already logs the error; Starlette then re-raises it and uvicorn would log it again.
+class DropUvicornExceptionLogFilter(logging.Filter):
+    def filter(self, record: logging.LogRecord) -> bool:
+        return not (record.name == "uvicorn.error" and str(record.msg).startswith("Exception in ASGI application"))
+
+
 # AnalysisTask.on_failure logs each timeout once, as a warning with the job context; Celery would repeat it as errors.
 class DropCeleryTimeLimitLogFilter(logging.Filter):
     def filter(self, record: logging.LogRecord) -> bool:
@@ -101,6 +107,9 @@ def log_config_dict() -> dict[str, Any]:
             "drop_successful_access": {
                 "()": "src.app_logging.DropSuccessfulAccessLogFilter",
             },
+            "drop_uvicorn_exception": {
+                "()": "src.app_logging.DropUvicornExceptionLogFilter",
+            },
             "drop_celery_time_limit": {
                 "()": "src.app_logging.DropCeleryTimeLimitLogFilter",
             },
@@ -110,7 +119,7 @@ def log_config_dict() -> dict[str, Any]:
                 "class": "logging.StreamHandler",
                 "formatter": "json",
                 "stream": "ext://sys.stdout",
-                "filters": ["drop_successful_access", "drop_celery_time_limit"],
+                "filters": ["drop_successful_access", "drop_uvicorn_exception", "drop_celery_time_limit"],
             },
         },
         "root": {

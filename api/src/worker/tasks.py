@@ -8,13 +8,14 @@ import sys
 import tempfile
 import time
 import traceback
-from contextlib import AbstractContextManager, redirect_stdout, suppress
+from contextlib import contextmanager, redirect_stdout, suppress
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 import numpy as np
 import pandas as pd
 from celery import platforms
+from celery.exceptions import SoftTimeLimitExceeded
 
 from src.codes import SystemCode
 from src.config import get_settings
@@ -24,10 +25,11 @@ from src.job_progress import JobProgress, timestamped
 from src.io import files
 from src.submit.schemas import AnalysisOptions, AnalysisTaskContext
 from src.worker.celery_app import app
-from src.worker.analysis_task import AnalysisTask
+from src.worker.analysis_task import AnalysisFailed, AnalysisTask
 from src.worker.earth_engine_init import (
     CallerEarthEngineError,
     caller_earth_engine_session,
+    is_access_error,
     whisp_earth_engine_session,
 )
 
@@ -115,6 +117,19 @@ def _compute_stats(token: str, opts: AnalysisOptions) -> pd.DataFrame:
     return whisp.whisp_formatted_stats_geojson_to_df(input_file, mode=opts.processing_mode, **df_kwargs)
 
 
+@contextmanager
+def _analysis_failures(own_account: bool) -> Iterator[None]:
+    try:
+        yield
+    except (SoftTimeLimitExceeded, CallerEarthEngineError):
+        raise
+    except Exception as e:
+        # A caller's own account losing access is theirs to fix; ours is an outage
+        if own_account and is_access_error(e):
+            raise
+        raise AnalysisFailed(str(e)) from e
+
+
 def _run_whisp_blocking(token: str, opts: AnalysisOptions, feature_count: int | None = None) -> None:
     import openforis_whisp as whisp
 
@@ -166,23 +181,16 @@ def _run_whisp_blocking(token: str, opts: AnalysisOptions, feature_count: int | 
 def run_analysis(self: AnalysisTask, context: dict, opts_dict: dict) -> None:
     ctx = AnalysisTaskContext.parse(context)
     opts = AnalysisOptions(**opts_dict)
-    _run_whisp_blocking(ctx.token, opts, feature_count=ctx.feature_count)
+    with _analysis_failures(own_account=True):
+        _run_whisp_blocking(ctx.token, opts, feature_count=ctx.feature_count)
 
 
-def _run_in_session(session: AbstractContextManager[None], ctx: AnalysisTaskContext, opts: AnalysisOptions) -> None:
-    try:
-        with session:
-            _run_whisp_blocking(ctx.token, opts, feature_count=ctx.feature_count)
-    except CallerEarthEngineError as e:
-        logger.warning("%s", e)
-        raise
-
-
-@app.task(base=AnalysisTask, bind=True, name="src.worker.tasks.run_caller_analysis", throws=(CallerEarthEngineError,))
+@app.task(base=AnalysisTask, bind=True, name="src.worker.tasks.run_caller_analysis")
 def run_caller_analysis(self: AnalysisTask, context: dict, opts_dict: dict, earth_engine: dict) -> None:
     ctx = AnalysisTaskContext.parse(context)
     opts = AnalysisOptions(**opts_dict)
-    _run_in_session(caller_earth_engine_session(earth_engine, opts.async_mode), ctx, opts)
+    with _analysis_failures(own_account=False), caller_earth_engine_session(earth_engine, opts.async_mode):
+        _run_whisp_blocking(ctx.token, opts, feature_count=ctx.feature_count)
 
 
 def _remove_stale_scratch(max_age_seconds: int) -> None:
@@ -213,7 +221,8 @@ def run_local_process() -> None:
         else whisp_earth_engine_session()
     )
     try:
-        _run_in_session(session, ctx, opts)
+        with _analysis_failures(own_account=not earth_engine), session:
+            _run_whisp_blocking(ctx.token, opts, feature_count=ctx.feature_count)
     except Exception as e:
         error_file = _local_error_file(ctx.token)
         error_file.parent.mkdir(parents=True, exist_ok=True)
@@ -223,7 +232,7 @@ def run_local_process() -> None:
 
 def _local_process_error(token: str, returncode: int) -> Exception:
     if returncode == -9:  # SIGKILL, as sent by the out-of-memory killer
-        return RuntimeError(
+        return AnalysisFailed(
             "The analysis stopped unexpectedly, most likely because it ran out of memory. "
             "Please try again with fewer or smaller plots."
         )
@@ -231,13 +240,13 @@ def _local_process_error(token: str, returncode: int) -> Exception:
     if not error_file.exists():
         return RuntimeError(f"The analysis process exited with code {returncode}")
     error = json.loads(error_file.read_text())
-    exc_type = CallerEarthEngineError if error["type"] == CallerEarthEngineError.__name__ else RuntimeError
-    exc = exc_type(error["message"])
+    expected = {cls.__name__: cls for cls in (AnalysisFailed, CallerEarthEngineError)}
+    exc = expected.get(error["type"], RuntimeError)(error["message"])
     exc.add_note(error["traceback"])
     return exc
 
 
-@app.task(base=AnalysisTask, bind=True, name="src.worker.tasks.run_local_analysis", throws=(CallerEarthEngineError,))
+@app.task(base=AnalysisTask, bind=True, name="src.worker.tasks.run_local_analysis")
 def run_local_analysis(self: AnalysisTask, context: dict, opts_dict: dict, earth_engine: dict | None = None) -> None:
     ctx = AnalysisTaskContext.parse(context)
     _remove_stale_scratch(ctx.timeout)
