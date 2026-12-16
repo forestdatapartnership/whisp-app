@@ -1,52 +1,23 @@
 import 'server-only';
 import { getAuthUser, getKcRefreshToken, setKcRefreshToken, clearKcRefreshToken } from '@/lib/auth/session';
-import { getCacheableApiKeyByUser, getTempApiKey, type CacheableApiKey } from '@/lib/db/api-keys-service';
+import { getApiKeyByUser, getTempApiKey } from '@/lib/db/api-keys-service';
 import { refreshTokens } from '@/lib/auth/keycloak';
 import { config } from '@/lib/server/env';
-
-const CACHE_SAFEGUARD_MS = 60_000;
-const cache = new Map<string, { apiKey: string; validUntil: number }>();
-
-function cacheUntil(expiresAt: string) {
-  return new Date(expiresAt).getTime() - CACHE_SAFEGUARD_MS;
-}
-
-export function invalidateApiKeyCache(userId?: string) {
-  if (userId) cache.delete(`user:${userId}`);
-  cache.delete('temp');
-}
 
 export function invalidateGeoidTokenCache(userId?: string) {
   if (userId) tokenCache.delete(`user:${userId}`);
   else tokenCache.clear();
 }
 
-async function cachedApiKey(
-  cacheKey: string,
-  fetch: () => Promise<CacheableApiKey | null>
-): Promise<string | null> {
-  const hit = cache.get(cacheKey);
-  if (hit && Date.now() < hit.validUntil) return hit.apiKey;
-
-  const row = await fetch();
-  if (!row) return null;
-
-  const validUntil = cacheUntil(row.expiresAt);
-  if (Date.now() < validUntil) {
-    cache.set(cacheKey, { apiKey: row.apiKey, validUntil });
-  }
-  return row.apiKey;
-}
-
 async function resolveApiKey(): Promise<string> {
   const user = await getAuthUser();
   if (user) {
-    const userKey = await cachedApiKey(`user:${user.id}`, () => getCacheableApiKeyByUser(user.id));
-    if (userKey) return userKey;
+    // Not cached: server actions and route handlers are bundled separately, so an action
+    // that replaces the key could not clear a cache held in this module.
+    const userKey = await getApiKeyByUser(user.id);
+    if (userKey) return userKey.apiKey;
   }
-  const tempKey = await cachedApiKey('temp', getTempApiKey);
-  if (!tempKey) throw new Error('Failed to resolve API key');
-  return tempKey;
+  return (await getTempApiKey()).apiKey;
 }
 
 const TOKEN_CACHE_SAFEGUARD_MS = 30_000;

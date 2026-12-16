@@ -4,7 +4,6 @@ import { getAuthUserWithRefresh } from '@/lib/auth/session';
 import { SystemError } from '@/types/system-error';
 import { SystemCode } from '@/types/system-codes';
 import { action } from '@/lib/server/action';
-import { invalidateApiKeyCache } from '@/lib/server/api-client';
 import {
   getTempApiKey,
   getApiKeyByUser,
@@ -33,14 +32,11 @@ export const fetchUserApiKey = action(async (): Promise<ApiKeyResult> => {
 export const createUserApiKey = action(async (): Promise<ApiKeyResult> => {
   const user = await getAuthUserWithRefresh();
   if (!user) throw new SystemError(SystemCode.AUTH_UNAUTHORIZED);
-  const result = await createApiKeyForUser(user.id);
-  invalidateApiKeyCache(user.id);
-  return result;
+  return createApiKeyForUser(user.id);
 });
 
 export const deleteUserApiKey = action(async (): Promise<void> => {
   const user = await getAuthUserWithRefresh();
   if (!user) throw new SystemError(SystemCode.AUTH_UNAUTHORIZED);
   await deleteApiKeyByUser(user.id);
-  invalidateApiKeyCache(user.id);
 });

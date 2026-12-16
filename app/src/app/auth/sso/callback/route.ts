@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { exchangeCodeForTokens, verifyIdToken } from '@/lib/auth/keycloak';
 import { createTokens, setAuthCookies, setKcRefreshToken, getAndClearSsoState } from '@/lib/auth/session';
 import { findOrCreateSsoUser } from '@/lib/db/users-service';
-import { getCacheableApiKeyByUser, createApiKeyForUser } from '@/lib/db/api-keys-service';
+import { getApiKeyByUser, createApiKeyForUser } from '@/lib/db/api-keys-service';
 import { normalizeEmail } from '@/lib/shared/email-format';
 import { config } from '@/lib/server/env';
 
@@ -32,7 +32,7 @@ export async function GET(req: NextRequest) {
     await setAuthCookies(appTokens);
     await setKcRefreshToken(tokens.refresh_token);
 
-    const existingKey = await getCacheableApiKeyByUser(profile.uuid);
+    const existingKey = await getApiKeyByUser(profile.uuid);
     if (!existingKey) await createApiKeyForUser(profile.uuid);
 
     const redirectTo = new URL(saved.next, config.hostUrl);
