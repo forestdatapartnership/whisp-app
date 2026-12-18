@@ -333,17 +333,30 @@ data:
             disableResolveMessage: true
             settings:
               addresses: '$GRAFANA_REPORT_EMAILS'
-              subject: '{{ .CommonAnnotations.summary }}'
-              message: '{{ .CommonAnnotations.description }}'
+              subject: '{{ range .Alerts.Firing }}{{ .Annotations.summary }}{{ end }}'
+              message: |-
+                Analyses
+                {{ range .Alerts.Firing }}{{ with .Annotations.analyses }}{{ . }}
+                {{ end }}{{ end }}{{ range .Alerts.Firing }}{{ .Annotations.errors }}{{ end }}
+
+                Capacity
+                {{ range .Alerts.Firing }}{{ with .Annotations.waiting }}{{ . }}
+                {{ end }}{{ end }}{{ range .Alerts.Firing }}{{ .Annotations.capacity }}{{ end }}
+
+                API rejections, 100 or more per user and reason
+                {{ range .Alerts.Firing }}{{ with .Annotations.rejected }}{{ . }}
+                {{ end }}{{ end }}
+                Dashboard: https://whisp.openforis.org/monitoring/d/celery-workers?var-namespace=whisp-production
   policies.yaml: |
     apiVersion: 1
     muteTimes:
       - orgId: 1
         name: before-daily-report
+        # Open for one group_interval, so the report goes out once even if its alerts change in between
         time_intervals:
           - times:
               - start_time: '00:00'
-                end_time: '23:50'
+                end_time: '23:55'
     policies:
       - orgId: 1
         receiver: email
@@ -355,7 +368,8 @@ data:
         routes:
           - receiver: daily-report
             object_matchers:
-              - ['alertname', '=', 'Daily report']
+              - ['report', '=', 'daily']
+            group_by: ['report']
             mute_time_intervals: ['before-daily-report']
           - object_matchers:
               - ['severity', '=', 'error']
@@ -536,19 +550,21 @@ data:
         folder: Monitoring
         interval: 5m
         rules:
-          # Always firing; the before-daily-report mute timing lets it out once a day.
+          # The report's rules fire all day; the before-daily-report mute timing lets them out once a day, as one email.
           - uid: daily-report
             title: Daily report
             condition: Z
             for: 0m
             execErrState: OK
             noDataState: Alerting
+            labels:
+              report: daily
             annotations:
-              summary: 'Daily report: {{ printf "%.0f" $values.A.Value }} analyses succeeded, {{ printf "%.0f" $values.B.Value }} failed ({{ printf "%.0f" $values.H.Value }}%)'
-              description: |-
-                Average run time: {{ printf "%.1f" $values.C.Value }} s
-                Node CPU: average {{ printf "%.0f" $values.D.Value }}%, peak {{ printf "%.0f" $values.E.Value }}%
-                Node memory: average {{ printf "%.0f" $values.F.Value }}%, peak {{ printf "%.0f" $values.G.Value }}%
+              summary: 'Daily report: {{ printf "%.0f" $values.A.Value }} analyses succeeded, {{ printf "%.0f" $values.B.Value }} failed ({{ printf "%.1f" $values.H.Value }}%)'
+              errors: 'Errors logged: {{ printf "%.0f" $values.L.Value }}'
+              capacity: |-
+                {{ if and $values.P.Value $values.Q.Value }}Database connections: peak {{ printf "%.0f" $values.P.Value }} prod, {{ printf "%.0f" $values.Q.Value }} dev, limit 100
+                {{ end }}Node: CPU average {{ printf "%.0f" $values.D.Value }}%, peak {{ printf "%.0f" $values.E.Value }}%; memory average {{ printf "%.0f" $values.F.Value }}%, peak {{ printf "%.0f" $values.G.Value }}%
             data:
               - refId: A
                 relativeTimeRange:
@@ -577,15 +593,6 @@ data:
                   refId: H
                   instant: true
                   expr: '100 * sum(increase(celery_task_failed_total{namespace="whisp-production"}[24h])) / (sum(increase(celery_task_succeeded_total{namespace="whisp-production"}[24h])) + sum(increase(celery_task_failed_total{namespace="whisp-production"}[24h])))'
-              - refId: C
-                relativeTimeRange:
-                  from: 600
-                  to: 0
-                datasourceUid: prometheus
-                model:
-                  refId: C
-                  instant: true
-                  expr: 'sum(increase(celery_task_runtime_sum{namespace="whisp-production"}[24h])) / sum(increase(celery_task_runtime_count{namespace="whisp-production"}[24h]))'
               - refId: D
                 relativeTimeRange:
                   from: 600
@@ -622,6 +629,33 @@ data:
                   refId: G
                   instant: true
                   expr: 'max_over_time((100 * (1 - sum(node_memory_MemAvailable_bytes) / sum(node_memory_MemTotal_bytes)))[24h:5m])'
+              - refId: L
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: loki
+                model:
+                  refId: L
+                  queryType: instant
+                  expr: 'sum(count_over_time({namespace="whisp-production", level=~"ERROR|CRITICAL"}[24h])) or vector(0)'
+              - refId: P
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: P
+                  instant: true
+                  expr: 'max(max_over_time(cloudsqlconn_open_connections{namespace="whisp-production"}[24h])) or vector(0)'
+              - refId: Q
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: Q
+                  instant: true
+                  expr: 'max(max_over_time(cloudsqlconn_open_connections{namespace="whisp-development"}[24h])) or vector(0)'
               - refId: Z
                 datasourceUid: __expr__
                 model:
@@ -636,6 +670,137 @@ data:
                       evaluator:
                         type: gt
                         params: [-1]
+                      operator:
+                        type: and
+                      query:
+                        params: [Z]
+                      reducer:
+                        type: last
+                        params: []
+          - uid: daily-report-queues
+            title: Daily report queues
+            condition: Z
+            for: 0m
+            execErrState: OK
+            noDataState: OK
+            labels:
+              report: daily
+            annotations:
+              analyses: |-
+                {{ if or $values.A.Value $values.B.Value }}{{ title $labels.queue_name }}: {{ printf "%.0f" $values.A.Value }} succeeded, {{ printf "%.0f" $values.B.Value }} failed
+                {{- with $values.C.Value }} ({{ printf "%.0f" . }} timed out){{ end }}
+                {{- if $values.A.Value }}, average {{ humanizeDuration $values.F.Value }}{{ end }}{{ end }}
+              waiting: '{{ if $values.G.Value }}{{ title $labels.queue_name }} queue: up to {{ printf "%.0f" $values.G.Value }} waiting, {{ printf "%.1f" $values.W.Value }} h with a queue{{ end }}'
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: A
+                  instant: true
+                  expr: 'round(sum by (queue_name) (increase(celery_task_succeeded_total{namespace="whisp-production"}[24h]))) or 0 * max by (queue_name) (celery_queue_length{namespace="whisp-production"})'
+              - refId: B
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: B
+                  instant: true
+                  expr: 'round(sum by (queue_name) (increase(celery_task_failed_total{namespace="whisp-production"}[24h]))) or 0 * max by (queue_name) (celery_queue_length{namespace="whisp-production"})'
+              - refId: C
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: C
+                  instant: true
+                  expr: 'round(sum by (queue_name) (increase(celery_task_failed_total{namespace="whisp-production", exception=~"SoftTimeLimitExceeded|TimeLimitExceeded"}[24h]))) or 0 * max by (queue_name) (celery_queue_length{namespace="whisp-production"})'
+              - refId: F
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: F
+                  instant: true
+                  expr: 'round(sum by (queue_name) (increase(celery_task_runtime_sum{namespace="whisp-production"}[24h])) / sum by (queue_name) (increase(celery_task_runtime_count{namespace="whisp-production"}[24h])), 0.1) or 0 * max by (queue_name) (celery_queue_length{namespace="whisp-production"})'
+              - refId: G
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: G
+                  instant: true
+                  expr: 'max by (queue_name) (max_over_time(celery_queue_length{namespace="whisp-production"}[24h]))'
+              - refId: W
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: W
+                  instant: true
+                  expr: 'sum by (queue_name) (sum_over_time((celery_queue_length{namespace="whisp-production"} > bool 0)[24h:1m])) / 60'
+              - refId: Z
+                datasourceUid: __expr__
+                model:
+                  refId: Z
+                  type: threshold
+                  expression: G
+                  datasource:
+                    type: __expr__
+                    uid: __expr__
+                  conditions:
+                    - type: query
+                      evaluator:
+                        type: gt
+                        params: [-1]
+                      operator:
+                        type: and
+                      query:
+                        params: [Z]
+                      reducer:
+                        type: last
+                        params: []
+          - uid: daily-report-rejections
+            title: Daily report rejections
+            condition: Z
+            for: 0m
+            execErrState: OK
+            noDataState: OK
+            labels:
+              report: daily
+            annotations:
+              rejected: '{{ if eq $labels.user_id "-1000" }}website{{ else }}{{ $labels.user_id }}{{ end }}: {{ printf "%.0f" $values.A.Value }} {{ reReplaceAll "_" " " (reReplaceAll "^(auth|validation|analysis)_" "" $labels.code) }}'
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: loki
+                model:
+                  refId: A
+                  queryType: instant
+                  expr: 'sum by (user_id, code) (count_over_time({namespace="whisp-production", app="whisp-api", level="WARNING"} |= "app_error code=" | regexp `code=(?P<code>[a-z_]+) .*"user_id": (?P<user_id>-?[0-9]+)` | code=~"auth_.+|validation_.+|analysis_too_many_concurrent" [24h]))'
+              - refId: Z
+                datasourceUid: __expr__
+                model:
+                  refId: Z
+                  type: threshold
+                  expression: A
+                  datasource:
+                    type: __expr__
+                    uid: __expr__
+                  conditions:
+                    - type: query
+                      evaluator:
+                        type: gt
+                        params: [99]
                       operator:
                         type: and
                       query:
